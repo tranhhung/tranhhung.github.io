@@ -1,3 +1,11 @@
 ---
 title: "Assignment 02: Google Trends"
 ---
+
+Google Trends: Trump, Harris, and Election in All Categories
+
+Date range: One year before the US Presidential Election (11/2023 - 10/2024)
+
+![](images/Query-01.png)
+
+![](images/Query%2002.png)
