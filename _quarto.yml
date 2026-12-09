@@ -16,7 +16,7 @@ website:
           href: assignment03.qmd
       - text: "Group Project"
         menu: 
-        - text: "Project"
+        - text: "Final Project"
           href: projectproposal.qmd
     right:
       - text: "About Me"
