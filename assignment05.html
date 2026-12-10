@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Assignment 05: Government Data Collection</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-172ba59bd5e0b52282274ba0c0cc16fc.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-assignments" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Assignments</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-assignments">    
+        <li>
+    <a class="dropdown-item" href="./assignment01.html">
+ <span class="dropdown-text">Assignment 01</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./assignment02.html">
+ <span class="dropdown-text">Assignment 02</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./assignment03.html">
+ <span class="dropdown-text">Assignment 03</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./assignment04.html">
+ <span class="dropdown-text">Assignment 04</span></a>
+  </li>  
+        <li class="dropdown-header">Assignment 05</li>
+        <li class="dropdown-header">Assignment 06</li>
+        <li class="dropdown-header">Assignment 07</li>
+        <li class="dropdown-header">Assignment 08</li>
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-group-project" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Group Project</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-group-project">    
+        <li>
+    <a class="dropdown-item" href="https://tranhhung.github.io/epps6302/">
+ <span class="dropdown-text">Final Project</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./about.html"> 
+<span class="menu-text">About Me</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#search-government-documents" id="toc-search-government-documents" class="nav-link active" data-scroll-target="#search-government-documents">Search Government Documents</a></li>
+  <li><a href="#retrieve-available-government-collections" id="toc-retrieve-available-government-collections" class="nav-link" data-scroll-target="#retrieve-available-government-collections">Retrieve Available Government Collections</a></li>
+  <li><a href="#retrieve-congressional-hearings" id="toc-retrieve-congressional-hearings" class="nav-link" data-scroll-target="#retrieve-congressional-hearings">Retrieve Congressional Hearings</a></li>
+  <li><a href="#search-committee-on-foreign-relations-hearings" id="toc-search-committee-on-foreign-relations-hearings" class="nav-link" data-scroll-target="#search-committee-on-foreign-relations-hearings">Search Committee on Foreign Relations Hearings</a>
+  <ul class="collapse">
+  <li><a href="#search-results" id="toc-search-results" class="nav-link" data-scroll-target="#search-results">Search Results</a></li>
+  <li><a href="#number-of-search-results" id="toc-number-of-search-results" class="nav-link" data-scroll-target="#number-of-search-results">Number of Search Results</a></li>
+  </ul></li>
+  <li><a href="#retrieve-individual-document-metadata" id="toc-retrieve-individual-document-metadata" class="nav-link" data-scroll-target="#retrieve-individual-document-metadata">Retrieve Individual Document Metadata</a>
+  <ul class="collapse">
+  <li><a href="#document-information" id="toc-document-information" class="nav-link" data-scroll-target="#document-information">Document Information</a></li>
+  <li><a href="#available-download-formats" id="toc-available-download-formats" class="nav-link" data-scroll-target="#available-download-formats">Available Download Formats</a></li>
+  </ul></li>
+  <li><a href="#retrieve-multiple-pages-of-search-results" id="toc-retrieve-multiple-pages-of-search-results" class="nav-link" data-scroll-target="#retrieve-multiple-pages-of-search-results">Retrieve Multiple Pages of Search Results</a>
+  <ul class="collapse">
+  <li><a href="#data-collection-summary" id="toc-data-collection-summary" class="nav-link" data-scroll-target="#data-collection-summary">8.1. Data Collection Summary</a></li>
+  <li><a href="#preview-of-collected-documents" id="toc-preview-of-collected-documents" class="nav-link" data-scroll-target="#preview-of-collected-documents">Preview of Collected Documents</a></li>
+  </ul></li>
+  <li><a href="#export-government-documents" id="toc-export-government-documents" class="nav-link" data-scroll-target="#export-government-documents">Export Government Documents</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Assignment 05: Government Data Collection</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="search-government-documents" class="level2">
+<h2 class="anchored" data-anchor-id="search-government-documents">Search Government Documents</h2>
+<p>The purpose of this assignment is to collect government documents using the Government Publishing Office (GPO) GovInfo API.</p>
+<p>The analysis focuses on congressional hearings associated with the Senate Committee on Foreign Relations, sorted by publication date from newest to oldest.</p>
+<p>The search query used on the GovInfo website is:</p>
+<p><code>collection:(CHRG) AND "Committee on Foreign Relations"</code></p>
+<p>Source: <a href="https://www.govinfo.gov/app/search/">GovInfo</a></p>
+<p>The GovInfo API provides programmatic access to official government publications and congressional documents.</p>
+</section>
+<section id="retrieve-available-government-collections" class="level2">
+<h2 class="anchored" data-anchor-id="retrieve-available-government-collections">Retrieve Available Government Collections</h2>
+<p>The following table presents the available government document collections accessible through the GovInfo API.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Available GovInfo Collections</caption>
+<colgroup>
+<col style="width: 12%">
+<col style="width: 64%">
+<col style="width: 11%">
+<col style="width: 11%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">collectionCode</th>
+<th style="text-align: left;">collectionName</th>
+<th style="text-align: right;">packageCount</th>
+<th style="text-align: right;">granuleCount</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">ANNUALREP</td>
+<td style="text-align: left;">Annual Reports</td>
+<td style="text-align: right;">3725</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">BILLS</td>
+<td style="text-align: left;">Congressional Bills</td>
+<td style="text-align: right;">292814</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">BILLSTATUS</td>
+<td style="text-align: left;">Congressional Bill Status</td>
+<td style="text-align: right;">174118</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">BILLSUM</td>
+<td style="text-align: left;">Congressional Bill Summaries</td>
+<td style="text-align: right;">10224</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">BUDGET</td>
+<td style="text-align: left;">United States Budget</td>
+<td style="text-align: right;">459</td>
+<td style="text-align: right;">7172</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CCAL</td>
+<td style="text-align: left;">Congressional Calendars</td>
+<td style="text-align: right;">6493</td>
+<td style="text-align: right;">102325</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CDIR</td>
+<td style="text-align: left;">Congressional Directory</td>
+<td style="text-align: right;">239</td>
+<td style="text-align: right;">15024</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CDOC</td>
+<td style="text-align: left;">Congressional Documents</td>
+<td style="text-align: right;">82422</td>
+<td style="text-align: right;">10071</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CFR</td>
+<td style="text-align: left;">Code of Federal Regulations</td>
+<td style="text-align: right;">6676</td>
+<td style="text-align: right;">7865284</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CHRG</td>
+<td style="text-align: left;">Congressional Hearings</td>
+<td style="text-align: right;">50784</td>
+<td style="text-align: right;">371</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CMR</td>
+<td style="text-align: left;">Congressionally Mandated Reports</td>
+<td style="text-align: right;">1275</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">COMPS</td>
+<td style="text-align: left;">Statutes Compilations</td>
+<td style="text-align: right;">2739</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CPD</td>
+<td style="text-align: left;">Compilation of Presidential Documents</td>
+<td style="text-align: right;">18750</td>
+<td style="text-align: right;">23012</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CPRT</td>
+<td style="text-align: left;">Congressional Committee Prints</td>
+<td style="text-align: right;">7799</td>
+<td style="text-align: right;">1852</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CREC</td>
+<td style="text-align: left;">Congressional Record</td>
+<td style="text-align: right;">6059</td>
+<td style="text-align: right;">917995</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CRECB</td>
+<td style="text-align: left;">Congressional Record (Bound Edition)</td>
+<td style="text-align: right;">2424</td>
+<td style="text-align: right;">488820</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CRI</td>
+<td style="text-align: left;">Congressional Record Index</td>
+<td style="text-align: right;">44</td>
+<td style="text-align: right;">643956</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CRPT</td>
+<td style="text-align: left;">Congressional Reports</td>
+<td style="text-align: right;">162882</td>
+<td style="text-align: right;">590</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CZIC</td>
+<td style="text-align: left;">Coastal Zone Information Center</td>
+<td style="text-align: right;">4887</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ECFR</td>
+<td style="text-align: left;">Electronic Code of Federal Regulations</td>
+<td style="text-align: right;">49</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ECONI</td>
+<td style="text-align: left;">Economic Indicators</td>
+<td style="text-align: right;">379</td>
+<td style="text-align: right;">18188</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ERIC</td>
+<td style="text-align: left;">Education Reports from ERIC</td>
+<td style="text-align: right;">573</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ERP</td>
+<td style="text-align: left;">Economic Report of the President</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">3040</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">FR</td>
+<td style="text-align: left;">Federal Register</td>
+<td style="text-align: right;">22862</td>
+<td style="text-align: right;">1016633</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">GAOREPORTS</td>
+<td style="text-align: left;">Government Accountability Office Reports and Comptroller General Decisions</td>
+<td style="text-align: right;">16568</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">GOVMAN</td>
+<td style="text-align: left;">United States Government Manual</td>
+<td style="text-align: right;">98</td>
+<td style="text-align: right;">5370</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">GOVPUB</td>
+<td style="text-align: left;">Bulk Submission</td>
+<td style="text-align: right;">140630</td>
+<td style="text-align: right;">325</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">GPO</td>
+<td style="text-align: left;">Additional Government Publications</td>
+<td style="text-align: right;">4352</td>
+<td style="text-align: right;">80121</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">HJOURNAL</td>
+<td style="text-align: left;">Journal of the House of Representatives</td>
+<td style="text-align: right;">155</td>
+<td style="text-align: right;">33948</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">HMAN</td>
+<td style="text-align: left;">House Rules and Manual</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">2282</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">HOB</td>
+<td style="text-align: left;">History of Bills</td>
+<td style="text-align: right;">44</td>
+<td style="text-align: right;">329589</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">LSA</td>
+<td style="text-align: left;">List of CFR Sections Affected</td>
+<td style="text-align: right;">361</td>
+<td style="text-align: right;">18710</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">PAI</td>
+<td style="text-align: left;">Privacy Act Issuances</td>
+<td style="text-align: right;">1690</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">PLAW</td>
+<td style="text-align: left;">Public and Private Laws</td>
+<td style="text-align: right;">6047</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">PPP</td>
+<td style="text-align: left;">Public Papers of the Presidents of the United States</td>
+<td style="text-align: right;">180</td>
+<td style="text-align: right;">24847</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">SERIALSET</td>
+<td style="text-align: left;">Congressional Serial Set</td>
+<td style="text-align: right;">233921</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">SJOURNAL</td>
+<td style="text-align: left;">Journal of the Senate</td>
+<td style="text-align: right;">178</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">SMAN</td>
+<td style="text-align: left;">Senate Manual</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">1386</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">STATUTE</td>
+<td style="text-align: left;">Statutes at Large</td>
+<td style="text-align: right;">138</td>
+<td style="text-align: right;">117217</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">USCODE</td>
+<td style="text-align: left;">United States Code</td>
+<td style="text-align: right;">1561</td>
+<td style="text-align: right;">2036143</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">USCOURTS</td>
+<td style="text-align: left;">United States Courts Opinions</td>
+<td style="text-align: right;">2195063</td>
+<td style="text-align: right;">4679151</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">USREPORTS</td>
+<td style="text-align: left;">United States Reports</td>
+<td style="text-align: right;">586</td>
+<td style="text-align: right;">37092</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="retrieve-congressional-hearings" class="level2">
+<h2 class="anchored" data-anchor-id="retrieve-congressional-hearings">Retrieve Congressional Hearings</h2>
+<p>The collection code CHRG represents Congressional Hearings.</p>
+<p>The following records represent congressional hearing documents modified since January 1, 2026.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Recent Congressional Hearing Documents</caption>
+<colgroup>
+<col style="width: 10%">
+<col style="width: 69%">
+<col style="width: 6%">
+<col style="width: 12%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">packageId</th>
+<th style="text-align: left;">title</th>
+<th style="text-align: left;">dateIssued</th>
+<th style="text-align: left;">lastModified</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">CHRG-118shrg59593</td>
+<td style="text-align: left;">The Financial Stability Oversight Council Annual Report to Congress</td>
+<td style="text-align: left;">2024-02-08</td>
+<td style="text-align: left;">2026-12-10T01:27:21Z</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CHRG-117shrg56864</td>
+<td style="text-align: left;">Protecting America’s Children from Gun Violence</td>
+<td style="text-align: left;">2022-06-15</td>
+<td style="text-align: left;">2026-12-09T23:54:08Z</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CHRG-119shrg64456</td>
+<td style="text-align: left;">Legislative Hearing to Receive Testimony on S. 2098, S. 1055 and S. 699</td>
+<td style="text-align: left;">2026-02-04</td>
+<td style="text-align: left;">2026-12-09T17:56:05Z</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CHRG-119hhrg65761</td>
+<td style="text-align: left;">Commerce, Justice, Science, and Related Agencies Appropriations for 2027</td>
+<td style="text-align: left;">2026-04-16</td>
+<td style="text-align: left;">2026-12-09T17:31:21Z</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CHRG-119hhrg66025</td>
+<td style="text-align: left;">Water Infrastructure Financing: Wifia and the Clean Water State Revolving Fund</td>
+<td style="text-align: left;">2025-03-11</td>
+<td style="text-align: left;">2026-12-09T17:31:20Z</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CHRG-118hhrg56193</td>
+<td style="text-align: left;">U.S. Special Operations Forces And Command-Challenges And Resource Priorities For Fiscal Year 2025</td>
+<td style="text-align: left;">2024-03-20</td>
+<td style="text-align: left;">2026-12-08T20:17:48Z</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CHRG-118hhrg56052</td>
+<td style="text-align: left;">Army Aviation Rebalancing And The Path Ahead</td>
+<td style="text-align: left;">2024-03-06</td>
+<td style="text-align: left;">2026-12-08T20:16:12Z</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CHRG-119hhrg63800</td>
+<td style="text-align: left;">Markup of H.R. 8720, H.R. 8721, H.R. 7418, H.R. 3535, H.R. 6028, H.R. 8738, and H.R. 7182</td>
+<td style="text-align: left;">2026-05-14</td>
+<td style="text-align: left;">2026-12-08T17:26:55Z</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CHRG-119shrg64670</td>
+<td style="text-align: left;">Hearing to Consider Pending Nominations</td>
+<td style="text-align: left;">2026-09-23</td>
+<td style="text-align: left;">2026-12-08T16:37:02Z</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CHRG-119hhrg63763</td>
+<td style="text-align: left;">Oversight Hearing on Examining the President’s Fiscal Year 2027 Budget Request for the Department of the Interior</td>
+<td style="text-align: left;">2026-05-13</td>
+<td style="text-align: left;">2026-12-08T16:36:56Z</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="search-committee-on-foreign-relations-hearings" class="level2">
+<h2 class="anchored" data-anchor-id="search-committee-on-foreign-relations-hearings">Search Committee on Foreign Relations Hearings</h2>
+<p>The GovInfo Search API allows users to retrieve government documents using specific keywords, collection filters, and sorting criteria.</p>
+<section id="search-results" class="level3">
+<h3 class="anchored" data-anchor-id="search-results">Search Results</h3>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Committee on Foreign Relations Search Results</caption>
+<colgroup>
+<col style="width: 11%">
+<col style="width: 72%">
+<col style="width: 6%">
+<col style="width: 9%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">packageId</th>
+<th style="text-align: left;">title</th>
+<th style="text-align: left;">dateIssued</th>
+<th style="text-align: left;">collectionCode</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">CHRG-119shrg64579</td>
+<td style="text-align: left;">Sabotage in the Baltic Sea, Implications for European Security, and Lessons for the Indo-Pacific</td>
+<td style="text-align: left;">2026-04-30</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CHRG-119shrg63909</td>
+<td style="text-align: left;">Arms Control and Transforming International Security Functions at the State Department</td>
+<td style="text-align: left;">2026-03-24</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CHRG-119shrg63707</td>
+<td style="text-align: left;">A Pathway to European Energy Security</td>
+<td style="text-align: left;">2026-02-04</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CHRG-119shrg64059</td>
+<td style="text-align: left;">Countering Terrorism in North Africa: Opportunities and Challenges</td>
+<td style="text-align: left;">2026-02-03</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CHRG-119shrg63168</td>
+<td style="text-align: left;">Maritime Security in Africa: Assessing Threats to Commercial Diplomacy and National Security Interests</td>
+<td style="text-align: left;">2025-12-10</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CHRG-119shrg62398</td>
+<td style="text-align: left;">Combating the People’s Republic of China’s Illegal, Coercive, Aggressive, and Deceptive Behavior in the Indo-Pacific</td>
+<td style="text-align: left;">2025-10-07</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CHRG-119shrg62961</td>
+<td style="text-align: left;">The Future of U.S. Black Sea Strategy</td>
+<td style="text-align: left;">2025-09-30</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CHRG-119shrg61656</td>
+<td style="text-align: left;">The Status of Democracy and Human Rights in Hong Kong, Five Years After the PRC’s Judicial Takeover</td>
+<td style="text-align: left;">2025-07-22</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CHRG-119shrg61565</td>
+<td style="text-align: left;">NATO Summit 2025: An Assessment of Transatlantic Security Cooperation</td>
+<td style="text-align: left;">2025-06-18</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CHRG-119shrg60820</td>
+<td style="text-align: left;">East Africa &amp; the Horn: At a Turning Point or Breaking Point?</td>
+<td style="text-align: left;">2025-05-13</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CHRG-119shrg60819</td>
+<td style="text-align: left;">Shared Threats: Indo Pacific Alliances and Burden Sharing in Today’s Geopolitical Environment</td>
+<td style="text-align: left;">2025-03-26</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CHRG-119shrg60060</td>
+<td style="text-align: left;">PRC Influence and the Status of Taiwan’s Diplomatic Allies in the Western Hemisphere</td>
+<td style="text-align: left;">2025-03-26</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CHRG-119shrg60032</td>
+<td style="text-align: left;">Advancing American Interests in the Western Hemisphere</td>
+<td style="text-align: left;">2025-03-05</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CHRG-119shrg61202</td>
+<td style="text-align: left;">Interdicting Illicit Drug Trafficking: A View from the Front Lines</td>
+<td style="text-align: left;">2025-02-26</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CHRG-119shrg59893</td>
+<td style="text-align: left;">After Assad: Navigating Syria Policy</td>
+<td style="text-align: left;">2025-02-13</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CHRG-119shrg59774</td>
+<td style="text-align: left;">The Malign Influence of the People’s Republic of China at Home and Abroad: Recommendations for Policy Makers</td>
+<td style="text-align: left;">2025-01-30</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CHRG-119shrg58955</td>
+<td style="text-align: left;">The Nomination of Hon.&nbsp;Marco Rubio to Be U.S. Secretary of State</td>
+<td style="text-align: left;">2025-01-15</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CHRG-118shrg58366</td>
+<td style="text-align: left;">Implementation of the Global Magnitsky Laws</td>
+<td style="text-align: left;">2024-12-05</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CHRG-118shrg57143</td>
+<td style="text-align: left;">Cyberspace Under Threat in the Era of Rising Authoritarianism and Global Competition</td>
+<td style="text-align: left;">2024-09-24</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CHRG-118shrg58201</td>
+<td style="text-align: left;">Anti-Ngo Laws and Other Tools of Democratic Repression</td>
+<td style="text-align: left;">2024-09-12</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="number-of-search-results" class="level3">
+<h3 class="anchored" data-anchor-id="number-of-search-results">Number of Search Results</h3>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Search Results Summary</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Description</th>
+<th style="text-align: right;">Count</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Records retrieved on first page</td>
+<td style="text-align: right;">100</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Maximum records requested per page</td>
+<td style="text-align: right;">100</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+</section>
+<section id="retrieve-individual-document-metadata" class="level2">
+<h2 class="anchored" data-anchor-id="retrieve-individual-document-metadata">Retrieve Individual Document Metadata</h2>
+<p>The package summary endpoint provides detailed metadata for an individual government document, including its title, publication date, and available download formats.</p>
+<section id="document-information" class="level3">
+<h3 class="anchored" data-anchor-id="document-information">Document Information</h3>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Individual Document Metadata</caption>
+<colgroup>
+<col style="width: 14%">
+<col style="width: 85%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Attribute</th>
+<th style="text-align: left;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Package ID</td>
+<td style="text-align: left;">CHRG-119shrg64579</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Title</td>
+<td style="text-align: left;">SABOTAGE IN THE BALTIC SEA, IMPLICATIONS FOR EUROPEAN SECURITY, AND LESSONS FOR THE INDO-PACIFIC</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Date Issued</td>
+<td style="text-align: left;">2026-04-30</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Collection Code</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Last Modified</td>
+<td style="text-align: left;">2026-12-02T00:10:03Z</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Publisher</td>
+<td style="text-align: left;">U.S. Government Publishing Office</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="available-download-formats" class="level3">
+<h3 class="anchored" data-anchor-id="available-download-formats">Available Download Formats</h3>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Available Document Download Formats</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Format</th>
+<th style="text-align: left;">URL</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">premisLink</td>
+<td style="text-align: left;">https://api.govinfo.gov/packages/CHRG-119shrg64579/premis</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">zipLink</td>
+<td style="text-align: left;">https://api.govinfo.gov/packages/CHRG-119shrg64579/zip</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">modsLink</td>
+<td style="text-align: left;">https://api.govinfo.gov/packages/CHRG-119shrg64579/mods</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+</section>
+<section id="retrieve-multiple-pages-of-search-results" class="level2">
+<h2 class="anchored" data-anchor-id="retrieve-multiple-pages-of-search-results">Retrieve Multiple Pages of Search Results</h2>
+<p>The GovInfo API uses an offsetMark to retrieve additional pages of search results. Pagination allows researchers to collect records beyond the initial page.</p>
+<section id="data-collection-summary" class="level3">
+<h3 class="anchored" data-anchor-id="data-collection-summary">8.1. Data Collection Summary</h3>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Government Document Collection Summary</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Description</th>
+<th style="text-align: right;">Count</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Pages retrieved</td>
+<td style="text-align: right;">16</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Total records collected</td>
+<td style="text-align: right;">1552</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Duplicate package IDs removed</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Unique government documents</td>
+<td style="text-align: right;">1551</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="preview-of-collected-documents" class="level3">
+<h3 class="anchored" data-anchor-id="preview-of-collected-documents">Preview of Collected Documents</h3>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Preview of Collected Government Documents</caption>
+<colgroup>
+<col style="width: 11%">
+<col style="width: 72%">
+<col style="width: 6%">
+<col style="width: 9%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">packageId</th>
+<th style="text-align: left;">title</th>
+<th style="text-align: left;">dateIssued</th>
+<th style="text-align: left;">collectionCode</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">CHRG-119shrg64579</td>
+<td style="text-align: left;">Sabotage in the Baltic Sea, Implications for European Security, and Lessons for the Indo-Pacific</td>
+<td style="text-align: left;">2026-04-30</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CHRG-119shrg63909</td>
+<td style="text-align: left;">Arms Control and Transforming International Security Functions at the State Department</td>
+<td style="text-align: left;">2026-03-24</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CHRG-119shrg63707</td>
+<td style="text-align: left;">A Pathway to European Energy Security</td>
+<td style="text-align: left;">2026-02-04</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CHRG-119shrg64059</td>
+<td style="text-align: left;">Countering Terrorism in North Africa: Opportunities and Challenges</td>
+<td style="text-align: left;">2026-02-03</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CHRG-119shrg63168</td>
+<td style="text-align: left;">Maritime Security in Africa: Assessing Threats to Commercial Diplomacy and National Security Interests</td>
+<td style="text-align: left;">2025-12-10</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CHRG-119shrg62398</td>
+<td style="text-align: left;">Combating the People’s Republic of China’s Illegal, Coercive, Aggressive, and Deceptive Behavior in the Indo-Pacific</td>
+<td style="text-align: left;">2025-10-07</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CHRG-119shrg62961</td>
+<td style="text-align: left;">The Future of U.S. Black Sea Strategy</td>
+<td style="text-align: left;">2025-09-30</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CHRG-119shrg61656</td>
+<td style="text-align: left;">The Status of Democracy and Human Rights in Hong Kong, Five Years After the PRC’s Judicial Takeover</td>
+<td style="text-align: left;">2025-07-22</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CHRG-119shrg61565</td>
+<td style="text-align: left;">NATO Summit 2025: An Assessment of Transatlantic Security Cooperation</td>
+<td style="text-align: left;">2025-06-18</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CHRG-119shrg60820</td>
+<td style="text-align: left;">East Africa &amp; the Horn: At a Turning Point or Breaking Point?</td>
+<td style="text-align: left;">2025-05-13</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CHRG-119shrg60819</td>
+<td style="text-align: left;">Shared Threats: Indo Pacific Alliances and Burden Sharing in Today’s Geopolitical Environment</td>
+<td style="text-align: left;">2025-03-26</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CHRG-119shrg60060</td>
+<td style="text-align: left;">PRC Influence and the Status of Taiwan’s Diplomatic Allies in the Western Hemisphere</td>
+<td style="text-align: left;">2025-03-26</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CHRG-119shrg60032</td>
+<td style="text-align: left;">Advancing American Interests in the Western Hemisphere</td>
+<td style="text-align: left;">2025-03-05</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CHRG-119shrg61202</td>
+<td style="text-align: left;">Interdicting Illicit Drug Trafficking: A View from the Front Lines</td>
+<td style="text-align: left;">2025-02-26</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CHRG-119shrg59893</td>
+<td style="text-align: left;">After Assad: Navigating Syria Policy</td>
+<td style="text-align: left;">2025-02-13</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CHRG-119shrg59774</td>
+<td style="text-align: left;">The Malign Influence of the People’s Republic of China at Home and Abroad: Recommendations for Policy Makers</td>
+<td style="text-align: left;">2025-01-30</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CHRG-119shrg58955</td>
+<td style="text-align: left;">The Nomination of Hon.&nbsp;Marco Rubio to Be U.S. Secretary of State</td>
+<td style="text-align: left;">2025-01-15</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CHRG-118shrg58366</td>
+<td style="text-align: left;">Implementation of the Global Magnitsky Laws</td>
+<td style="text-align: left;">2024-12-05</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CHRG-118shrg57143</td>
+<td style="text-align: left;">Cyberspace Under Threat in the Era of Rising Authoritarianism and Global Competition</td>
+<td style="text-align: left;">2024-09-24</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CHRG-118shrg58201</td>
+<td style="text-align: left;">Anti-Ngo Laws and Other Tools of Democratic Repression</td>
+<td style="text-align: left;">2024-09-12</td>
+<td style="text-align: left;">CHRG</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+</section>
+<section id="export-government-documents" class="level2">
+<h2 class="anchored" data-anchor-id="export-government-documents">Export Government Documents</h2>
+<p>The collected government document metadata is exported to a CSV file for subsequent analysis.</p>
+<p>The complete dataset is available below.</p>
+<p><a href="govinfo_hearings.csv">Download Government Hearings Dataset (CSV)</a></p>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>This assignment demonstrates how government documents can be collected programmatically through the GovInfo API.</p>
+<p>The process includes retrieving government collections, searching congressional hearings, accessing individual document metadata, handling pagination, removing duplicate package identifiers, and exporting the collected data for further analysis.</p>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<ul>
+<li><a href="https://www.govinfo.gov/">GovInfo Official Website</a></li>
+<li><a href="https://api.govinfo.gov/docs">GovInfo API Documentation</a></li>
+<li><a href="https://www.gpo.gov/">U.S. Government Publishing Office</a></li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
