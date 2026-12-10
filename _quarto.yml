@@ -16,6 +16,10 @@ website:
           href: assignment03.qmd
         - text: "Assignment 04"
           href: assignment04.qmd
+        - text: "Assignment 05"
+        - text: "Assignment 06"
+        - text: "Assignment 07"
+        - text: "Assignment 08"
       - text: "Group Project"
         menu: 
         - text: "Final Project"
