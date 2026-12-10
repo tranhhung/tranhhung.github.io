@@ -2,12 +2,12 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.18">
+<meta name="generator" content="quarto-1.10.19">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Assignment 03:</title>
+<title>Assignment 03: Texas County Income and Poverty</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -42,7 +42,7 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="site_libs/bootstrap/bootstrap-172ba59bd5e0b52282274ba0c0cc16fc.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
@@ -111,6 +111,10 @@ ul.task-list li input[type="checkbox"] {
     <a class="dropdown-item" href="./assignment03.html">
  <span class="dropdown-text">Assignment 03</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="./assignment04.html">
+ <span class="dropdown-text">Assignment 04</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -119,8 +123,8 @@ ul.task-list li input[type="checkbox"] {
     </a>
     <ul class="dropdown-menu" aria-labelledby="nav-menu-group-project">    
         <li>
-    <a class="dropdown-item" href="./projectproposal.html">
- <span class="dropdown-text">Project Proposal</span></a>
+    <a class="dropdown-item" href="https://tranhhung.github.io/epps6302/">
+ <span class="dropdown-text">Final Project</span></a>
   </li>  
     </ul>
   </li>
@@ -141,15 +145,31 @@ ul.task-list li input[type="checkbox"] {
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#choropleth-map" id="toc-choropleth-map" class="nav-link active" data-scroll-target="#choropleth-map">Choropleth map</a></li>
+  <li><a href="#top-and-bottom-ten-counties" id="toc-top-and-bottom-ten-counties" class="nav-link" data-scroll-target="#top-and-bottom-ten-counties">Top and bottom ten counties</a>
+  <ul class="collapse">
+  <li><a href="#highest-poverty-rate-table" id="toc-highest-poverty-rate-table" class="nav-link" data-scroll-target="#highest-poverty-rate-table">Highest poverty rate table</a></li>
+  <li><a href="#lowest-poverty-rate-table" id="toc-lowest-poverty-rate-table" class="nav-link" data-scroll-target="#lowest-poverty-rate-table">Lowest poverty rate table</a></li>
+  </ul></li>
+  <li><a href="#uncertainty-check" id="toc-uncertainty-check" class="nav-link" data-scroll-target="#uncertainty-check">Uncertainty check</a>
+  <ul class="collapse">
+  <li><a href="#uncertainty-comparison-table" id="toc-uncertainty-comparison-table" class="nav-link" data-scroll-target="#uncertainty-comparison-table">Uncertainty comparison table</a></li>
+  <li><a href="#uncertainty-interpretation" id="toc-uncertainty-interpretation" class="nav-link" data-scroll-target="#uncertainty-interpretation">Uncertainty interpretation</a></li>
+  </ul></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Assignment 03:</h1>
+<h1 class="title">Assignment 03: Texas County Income and Poverty</h1>
 </div>
 
 
@@ -166,8 +186,328 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Selected ACS Variables</caption>
+<colgroup>
+<col style="width: 4%">
+<col style="width: 37%">
+<col style="width: 33%">
+<col style="width: 4%">
+<col style="width: 19%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">name</th>
+<th style="text-align: left;">label</th>
+<th style="text-align: left;">concept</th>
+<th style="text-align: left;">geography</th>
+<th style="text-align: left;">universe</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">B17001_001</td>
+<td style="text-align: left;">Estimate!!Total:</td>
+<td style="text-align: left;">Poverty Status in the Past 12 Months by Sex by Age</td>
+<td style="text-align: left;">tract</td>
+<td style="text-align: left;">Population for whom poverty status is determined</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B17001_002</td>
+<td style="text-align: left;">Estimate!!Total:!!Income in the past 12 months below poverty level:</td>
+<td style="text-align: left;">Poverty Status in the Past 12 Months by Sex by Age</td>
+<td style="text-align: left;">tract</td>
+<td style="text-align: left;">Population for whom poverty status is determined</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">B19013_001</td>
+<td style="text-align: left;">Estimate!!Median household income in the past 12 months (in 2024 inflation-adjusted dollars)</td>
+<td style="text-align: left;">Median Household Income in the Past 12 Months (in 2024 Inflation-Adjusted Dollars)</td>
+<td style="text-align: left;">block group</td>
+<td style="text-align: left;">Households</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 254</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "GEOID"    "NAME"     "incomeE"  "incomeM"  "povE"     "povM"     "povdenE" 
+[8] "povdenM"  "geometry"</code></pre>
+</div>
+</div>
+<section id="choropleth-map" class="level1">
+<h1>Choropleth map</h1>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-income" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-income-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="assignment03_files/figure-html/fig-income-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-income-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Median household income across Texas counties.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="top-and-bottom-ten-counties" class="level1">
+<h1>Top and bottom ten counties</h1>
+<section id="highest-poverty-rate-table" class="level2">
+<h2 class="anchored" data-anchor-id="highest-poverty-rate-table">Highest poverty rate table</h2>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Ten Texas Counties with the Highest Poverty Rates</caption>
+<colgroup>
+<col style="width: 6%">
+<col style="width: 19%">
+<col style="width: 20%">
+<col style="width: 13%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Rank</th>
+<th style="text-align: left;">County</th>
+<th style="text-align: right;">Poverty Rate (%)</th>
+<th style="text-align: right;">MOE (± pp)</th>
+<th style="text-align: right;">Lower 90% CI (%)</th>
+<th style="text-align: right;">Upper 90% CI (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">Dimmit County</td>
+<td style="text-align: right;">41.11</td>
+<td style="text-align: right;">8.88</td>
+<td style="text-align: right;">32.23</td>
+<td style="text-align: right;">49.98</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">Zapata County</td>
+<td style="text-align: right;">38.39</td>
+<td style="text-align: right;">6.04</td>
+<td style="text-align: right;">32.35</td>
+<td style="text-align: right;">44.44</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td style="text-align: left;">Zavala County</td>
+<td style="text-align: right;">33.92</td>
+<td style="text-align: right;">9.53</td>
+<td style="text-align: right;">24.39</td>
+<td style="text-align: right;">43.45</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td style="text-align: left;">Starr County</td>
+<td style="text-align: right;">33.52</td>
+<td style="text-align: right;">3.23</td>
+<td style="text-align: right;">30.29</td>
+<td style="text-align: right;">36.75</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td style="text-align: left;">Duval County</td>
+<td style="text-align: right;">33.27</td>
+<td style="text-align: right;">8.40</td>
+<td style="text-align: right;">24.88</td>
+<td style="text-align: right;">41.67</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td style="text-align: left;">Presidio County</td>
+<td style="text-align: right;">32.00</td>
+<td style="text-align: right;">12.78</td>
+<td style="text-align: right;">19.22</td>
+<td style="text-align: right;">44.78</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">7</td>
+<td style="text-align: left;">Edwards County</td>
+<td style="text-align: right;">31.87</td>
+<td style="text-align: right;">23.24</td>
+<td style="text-align: right;">8.62</td>
+<td style="text-align: right;">55.11</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">8</td>
+<td style="text-align: left;">Jim Hogg County</td>
+<td style="text-align: right;">31.43</td>
+<td style="text-align: right;">11.15</td>
+<td style="text-align: right;">20.28</td>
+<td style="text-align: right;">42.57</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">9</td>
+<td style="text-align: left;">Swisher County</td>
+<td style="text-align: right;">30.10</td>
+<td style="text-align: right;">6.90</td>
+<td style="text-align: right;">23.20</td>
+<td style="text-align: right;">37.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td style="text-align: left;">Kleberg County</td>
+<td style="text-align: right;">28.09</td>
+<td style="text-align: right;">4.33</td>
+<td style="text-align: right;">23.76</td>
+<td style="text-align: right;">32.43</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="lowest-poverty-rate-table" class="level2">
+<h2 class="anchored" data-anchor-id="lowest-poverty-rate-table">Lowest poverty rate table</h2>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Ten Texas Counties with the Lowest Poverty Rates</caption>
+<colgroup>
+<col style="width: 5%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 13%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Rank</th>
+<th style="text-align: left;">County</th>
+<th style="text-align: right;">Poverty Rate (%)</th>
+<th style="text-align: right;">MOE (± pp)</th>
+<th style="text-align: right;">Lower 90% CI (%)</th>
+<th style="text-align: right;">Upper 90% CI (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">254</td>
+<td style="text-align: left;">Rockwall County</td>
+<td style="text-align: right;">4.04</td>
+<td style="text-align: right;">0.69</td>
+<td style="text-align: right;">3.35</td>
+<td style="text-align: right;">4.73</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">253</td>
+<td style="text-align: left;">Sterling County</td>
+<td style="text-align: right;">4.32</td>
+<td style="text-align: right;">2.88</td>
+<td style="text-align: right;">1.44</td>
+<td style="text-align: right;">7.21</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">252</td>
+<td style="text-align: left;">Sutton County</td>
+<td style="text-align: right;">4.51</td>
+<td style="text-align: right;">2.85</td>
+<td style="text-align: right;">1.66</td>
+<td style="text-align: right;">7.36</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">251</td>
+<td style="text-align: left;">Kendall County</td>
+<td style="text-align: right;">5.03</td>
+<td style="text-align: right;">1.43</td>
+<td style="text-align: right;">3.60</td>
+<td style="text-align: right;">6.46</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">250</td>
+<td style="text-align: left;">Armstrong County</td>
+<td style="text-align: right;">5.19</td>
+<td style="text-align: right;">2.80</td>
+<td style="text-align: right;">2.40</td>
+<td style="text-align: right;">7.99</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">249</td>
+<td style="text-align: left;">Foard County</td>
+<td style="text-align: right;">5.57</td>
+<td style="text-align: right;">4.39</td>
+<td style="text-align: right;">1.19</td>
+<td style="text-align: right;">9.96</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">248</td>
+<td style="text-align: left;">Roberts County</td>
+<td style="text-align: right;">5.65</td>
+<td style="text-align: right;">3.87</td>
+<td style="text-align: right;">1.78</td>
+<td style="text-align: right;">9.52</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">247</td>
+<td style="text-align: left;">Loving County</td>
+<td style="text-align: right;">6.06</td>
+<td style="text-align: right;">2.52</td>
+<td style="text-align: right;">3.54</td>
+<td style="text-align: right;">8.59</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">246</td>
+<td style="text-align: left;">Hemphill County</td>
+<td style="text-align: right;">6.19</td>
+<td style="text-align: right;">3.24</td>
+<td style="text-align: right;">2.95</td>
+<td style="text-align: right;">9.43</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">245</td>
+<td style="text-align: left;">Collin County</td>
+<td style="text-align: right;">6.23</td>
+<td style="text-align: right;">0.35</td>
+<td style="text-align: right;">5.88</td>
+<td style="text-align: right;">6.59</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+</section>
+<section id="uncertainty-check" class="level1">
+<h1>Uncertainty check</h1>
+<section id="uncertainty-comparison-table" class="level2">
+<h2 class="anchored" data-anchor-id="uncertainty-comparison-table">Uncertainty comparison table</h2>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>
+
+Table: Counties with Overlapping 90% Confidence Intervals
+
+| Rank|County        | Poverty Rate (%)| MOE (± pp)| Lower 90% CI (%)| Upper 90% CI (%)|
+|----:|:-------------|----------------:|----------:|----------------:|----------------:|
+|    1|Dimmit County |            41.11|       8.88|            32.23|            49.98|
+|    2|Zapata County |            38.39|       6.04|            32.35|            44.44|</code></pre>
+</div>
+</div>
+</section>
+<section id="uncertainty-interpretation" class="level2">
+<h2 class="anchored" data-anchor-id="uncertainty-interpretation">Uncertainty interpretation</h2>
+<p>Dimmit County is ranked number 1, with an estimated poverty rate of 41.11% and a margin of error of 8.88 percentage points. Its 90% confidence interval ranges from 32.23% to 49.98%.</p>
+<p>Zapata County is ranked number 2, with an estimated poverty rate of 38.39% and a margin of error of 6.04 percentage points. Its 90% confidence interval ranges from 32.35% to 44.44%.</p>
+<p>The confidence intervals overlap between 32.35% and 44.44%. Although these counties occupy different positions in the poverty rankings, their relative positions should be interpreted cautiously because of sampling uncertainty.</p>
+<p>The ranking reflects the order of the point estimates, but it does not establish a statistically significant difference. A formal statistical comparison would be necessary to determine whether the observed difference is statistically significant.</p>
 
 
+</section>
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
