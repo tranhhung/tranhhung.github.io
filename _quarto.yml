@@ -14,10 +14,12 @@ website:
           href: assignment02.qmd
         - text: "Assignment 03"
           href: assignment03.qmd
+        - text: "Assignment 04"
+          href: assignment04.qmd
       - text: "Group Project"
         menu: 
         - text: "Final Project"
-          href: projectproposal.qmd
+          href: https://tranhhung.github.io/epps6302/
     right:
       - text: "About Me"
         href: about.qmd

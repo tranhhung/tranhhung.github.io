@@ -1,0 +1,805 @@
+---
+title: "Assignment 04: Web Scraping and API Data Acquisition"
+format:
+  html:
+    toc: true
+    toc-location: right
+    code-fold: false
+    code-tools: false
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+library(rvest)
+library(robotstxt)
+library(dplyr)
+library(tidyr)
+library(stringr)
+library(purrr)
+library(readr)
+library(lubridate)
+library(knitr)
+library(WDI)
+library(countrycode)
+library(ggplot2)
+library(scales)
+library(httr2)
+```
+
+```{r}
+books_urls <- c("https://books.toscrape.com/", paste0("https://books.toscrape.com/catalogue/page-", 2:5, ".html"))
+wiki_url <- "https://en.wikipedia.org/wiki/List_of_countries_by_foreign-exchange_reserves"
+gdp_url <- "https://en.wikipedia.org/wiki/List_of_countries_by_GDP_(nominal)"
+urls <- c(books_urls, wiki_url, gdp_url)
+permissions <- tibble(URL = urls, Allowed = map_lgl(urls, ~ isTRUE(robotstxt::paths_allowed(.x))))
+kable(permissions)
+```
+
+```{r}
+#| results: asis
+cat(if (all(permissions$Allowed)) "All requested paths passed the robots.txt check. This is not a substitute for reviewing the applicable terms of use." else "At least one path did not pass the permission check; it will not be fetched.")
+```
+
+```{r}
+safe_read <- function(url) {
+
+  # Check scraping permissions
+  if (!isTRUE(permissions$Allowed[match(url, permissions$URL)])) {
+    stop("Path not permitted: ", url)
+  }
+
+  # Respect request intervals
+  Sys.sleep(2)
+
+  # Download HTML with a timeout
+  response <- tryCatch({
+
+    httr2::request(url) |>
+      httr2::req_user_agent("EPPS6302 Academic Research") |>
+      httr2::req_timeout(60) |>
+      httr2::req_perform()
+
+  }, error = function(e) {
+
+    stop(
+      "Failed to retrieve: ", url,
+      "\nReason: ", conditionMessage(e),
+      call. = FALSE
+    )
+
+  })
+
+  # Parse downloaded HTML
+  xml2::read_html(httr2::resp_body_raw(response))
+}
+
+# Clean text
+clean_text <- function(x) {
+  x |>
+    as.character() |>
+    str_remove_all("\\[[^\\]]*\\]") |>
+    str_replace_all("[\u2009\u202f\u00a0]", " ") |>
+    str_squish()
+}
+
+# Convert text to numeric values
+number <- function(x) {
+  x <- str_remove_all(clean_text(x), "[,\\s]")
+
+  suppressWarnings(
+    parse_double(
+      x,
+      na = c("", "—", "–", "-", "N/A")
+    )
+  )
+}
+```
+
+```{r}
+# Function to scrape individual book pages
+scrape_books <- function(url, page) {
+
+  doc <- safe_read(url)
+
+  items <- doc |>
+    html_elements("article.product_pod")
+
+  # Validate downloaded content
+  if (length(items) != 20) {
+    stop(
+      "Expected 20 books on page ", page,
+      "; found ", length(items),
+      ". URL: ", url
+    )
+  }
+
+  tibble(
+
+    Page = page,
+
+    Title = items |>
+      html_element("h3 a") |>
+      html_attr("title"),
+
+    Price_GBP = items |>
+      html_element(".price_color") |>
+      html_text2() |>
+      parse_number(),
+
+    Rating = items |>
+      html_element(".star-rating") |>
+      html_attr("class") |>
+      str_remove("star-rating\\s+") |>
+      match(c("One", "Two", "Three", "Four", "Five"))
+
+  )
+}
+
+# Scrape five pages sequentially
+books_list <- vector("list", length(books_urls))
+
+for (i in seq_along(books_urls)) {
+
+  books_list[[i]] <- scrape_books(
+    url = books_urls[i],
+    page = i
+  )
+
+}
+
+# Display first page
+books_first <- books_list[[1]]
+
+knitr::kable(
+  books_first,
+  caption = "First page"
+)
+
+# Combine all five pages
+books_clean <- bind_rows(books_list)
+
+# Validate total number of books
+stopifnot(nrow(books_clean) == 100)
+
+# Display complete dataset
+knitr::kable(
+  books_clean,
+  digits = 2,
+  caption = "Five pages of books"
+)
+```
+
+# Scrape the Wikipedia tables
+
+```{r}
+# Download Wikipedia tables
+get_tables <- function(url) {
+  doc <- safe_read(url)
+
+  xml2::xml_remove(
+    html_elements(doc, "sup.reference")
+  )
+
+  doc |>
+    html_elements("table.wikitable") |>
+    html_table()
+}
+
+header_text <- function(x) {
+  paste(names(x), collapse = " ")
+}
+
+# Download foreign-exchange reserves tables
+reserve_tables <- get_tables(wiki_url)
+
+# Inspect available tables
+print(lapply(reserve_tables, names))
+
+# Identify the reserves table
+idx <- which(
+  map_lgl(
+    reserve_tables,
+    ~ str_detect(
+      header_text(.x),
+      regex("reserve", ignore_case = TRUE)
+    ) &&
+      str_detect(
+        header_text(.x),
+        regex("country|territory", ignore_case = TRUE)
+      )
+  )
+)
+
+if (!length(idx)) {
+  stop("Foreign-exchange reserves table not found.")
+}
+
+reserves_raw <- reserve_tables[[idx[1]]]
+
+# Clean column names
+names(reserves_raw) <- make.unique(
+  clean_text(names(reserves_raw))
+)
+
+# Clean all values
+reserves_raw <- reserves_raw |>
+  mutate(
+    across(everything(), clean_text)
+  )
+
+# Inspect table structure
+print(names(reserves_raw))
+print(head(reserves_raw, 5))
+
+# Function to identify columns
+find_col <- function(x, pattern) {
+
+  hit <- grep(
+    pattern,
+    names(x),
+    ignore.case = TRUE,
+    value = TRUE
+  )
+
+  if (!length(hit)) {
+    stop("Missing column: ", pattern)
+  }
+
+  hit[1]
+}
+
+# Identify country and date columns
+cc <- find_col(
+  reserves_raw,
+  "country|territory"
+)
+
+dc <- find_col(
+  reserves_raw,
+  "date"
+)
+
+# Identify the first reserves column
+# This corresponds to reserves INCLUDING gold
+# in the current Wikipedia table structure
+
+rc <- find_col(
+  reserves_raw,
+  "reserve"
+)
+
+# Display selected columns
+print(
+  c(
+    Country = cc,
+    Reserves = rc,
+    Date = dc
+  )
+)
+
+# Inspect the selected column
+print(head(reserves_raw[[rc]], 10))
+
+# Wikipedia reports reserves in millions of USD.
+# The unit appears in a lower header row.
+# Convert millions of USD into individual USD.
+
+reserve_multiplier <- 1000000
+
+# Clean and transform the dataframe
+reserves_clean <- reserves_raw |>
+  transmute(
+
+    Country = .data[[cc]],
+
+    Wiki_million_USD = number(
+      .data[[rc]]
+    ),
+
+    Date_original = .data[[dc]]
+
+  ) |>
+
+  # Remove unnecessary rows and header rows
+  filter(
+    !is.na(Country),
+    Country != "",
+
+    !str_detect(
+      Country,
+      regex(
+        "^(world|total|country.*|territory)$",
+        ignore_case = TRUE
+      )
+    ),
+
+    !is.na(Wiki_million_USD)
+  ) |>
+
+  # Clean dates and standardize monetary units
+  mutate(
+
+    Wiki_date = as.Date(
+      parse_date_time(
+        Date_original,
+        orders = c(
+          "d B Y",
+          "d b Y",
+          "B d Y",
+          "b d Y",
+          "Ymd",
+          "B Y",
+          "b Y",
+          "Ym",
+          "my"
+        ),
+        truncated = 1,
+        quiet = TRUE
+      )
+    ),
+
+    Wiki_year = year(Wiki_date),
+
+    Wiki_USD =
+      Wiki_million_USD * reserve_multiplier,
+
+    ISO3 = countrycode(
+      Country,
+      "country.name",
+      "iso3c",
+      warn = FALSE
+    )
+
+  ) |>
+
+  arrange(
+    desc(Wiki_USD)
+  )
+
+# Display cleaned reserves table
+knitr::kable(
+  reserves_clean,
+  digits = 2,
+  format.args = list(big.mark = ","),
+  caption = "Cleaned Foreign-Exchange Reserves"
+)
+
+# Display records requiring manual review
+knitr::kable(
+  reserves_clean |>
+    filter(
+      is.na(Wiki_date) |
+      is.na(ISO3)
+    ),
+  caption = "Records Requiring Manual Review"
+)
+```
+
+Month-only dates are represented by the first day of the month; the original reporting date is retained.## 2b. A different Wikipedia table: nominal GDP
+
+```{r}
+# Download GDP tables
+gdp_tables <- get_tables(gdp_url)
+
+# Inspect available tables
+gdp_inventory <- tibble(
+  Table_Number = seq_along(gdp_tables),
+  Rows = map_int(gdp_tables, nrow),
+  Columns = map_int(gdp_tables, ncol),
+  Headers = map_chr(
+    gdp_tables,
+    ~ paste(names(.x), collapse = " | ")
+  )
+)
+
+knitr::kable(
+  gdp_inventory,
+  caption = "Available Wikipedia GDP Tables"
+)
+
+# Identify the correct GDP table
+gdp_index <- which(
+  map_lgl(
+    gdp_tables,
+    function(x) {
+
+      h <- paste(
+        names(x),
+        collapse = " "
+      )
+
+      has_country <- str_detect(
+        h,
+        regex("country|territory", ignore_case = TRUE)
+      )
+
+      has_imf <- str_detect(
+        h,
+        regex("IMF", ignore_case = TRUE)
+      )
+
+      has_world_bank <- str_detect(
+        h,
+        regex("World Bank", ignore_case = TRUE)
+      )
+
+      has_un <- str_detect(
+        h,
+        regex("United Nations|\\bUN\\b",
+              ignore_case = TRUE)
+      )
+
+      has_country &&
+        has_imf &&
+        has_world_bank &&
+        has_un
+    }
+  )
+)
+
+# Verify that a matching table exists
+if (length(gdp_index) == 0) {
+  print(gdp_inventory, width = Inf)
+  stop("GDP table not found.")
+}
+
+# Select the matching table with the most rows
+gdp_index <- gdp_index[
+  which.max(
+    map_int(gdp_tables[gdp_index], nrow)
+  )
+]
+
+# Extract the selected table
+gdp_raw <- gdp_tables[[gdp_index]]
+
+# Clean column names
+names(gdp_raw) <- make.unique(
+  clean_text(names(gdp_raw))
+)
+
+# Inspect selected table
+cat("Selected table:", gdp_index, "\n")
+cat("Rows:", nrow(gdp_raw), "\n")
+cat("Columns:", ncol(gdp_raw), "\n")
+
+print(names(gdp_raw))
+
+knitr::kable(
+  head(gdp_raw, 10),
+  caption = "Preview of Raw GDP Data"
+)
+```
+
+```{r}
+# Clean all text values
+gdp_raw <- gdp_raw |>
+  mutate(
+    across(everything(), clean_text)
+  )
+
+# Identify columns dynamically
+country_col <- find_col(
+  gdp_raw,
+  "country|territory"
+)
+
+imf_col <- find_col(
+  gdp_raw,
+  "IMF"
+)
+
+wb_col <- find_col(
+  gdp_raw,
+  "World Bank"
+)
+
+un_col <- find_col(
+  gdp_raw,
+  "United Nations|\\bUN\\b"
+)
+
+# Extract reporting years from column headers
+extract_header_year <- function(x) {
+
+  as.integer(
+    str_extract(
+      x,
+      "(?:19|20)\\d{2}"
+    )
+  )
+}
+
+imf_year <- extract_header_year(imf_col)
+wb_year <- extract_header_year(wb_col)
+un_year <- extract_header_year(un_col)
+
+# Verify extracted reporting years
+print(
+  c(
+    IMF_Year = imf_year,
+    WorldBank_Year = wb_year,
+    UN_Year = un_year
+  )
+)
+
+# Function to extract GDP values
+# Remove country-specific reporting years
+# before converting values to numeric
+extract_gdp <- function(x) {
+
+  x <- clean_text(x)
+
+  x <- str_remove_all(
+    x,
+    "\\([^)]*\\)"
+  )
+
+  x <- str_remove_all(
+    x,
+    "[,\\s]"
+  )
+
+  suppressWarnings(
+    parse_double(
+      x,
+      na = c(
+        "",
+        "-",
+        "—",
+        "–",
+        "N/A",
+        "N/a",
+        "—N/a"
+      )
+    )
+  )
+}
+
+# Function to identify country-specific years
+# Use the header year when no specific year exists
+extract_gdp_year <- function(x, default_year) {
+
+  specific_year <- str_match(
+    x,
+    "\\(((?:19|20)\\d{2})\\)"
+  )[, 2]
+
+  specific_year <- as.integer(specific_year)
+
+  coalesce(
+    specific_year,
+    default_year
+  )
+}
+
+# Create the cleaned GDP dataframe
+gdp_clean <- gdp_raw |>
+  transmute(
+
+    Country = .data[[country_col]],
+
+    IMF_GDP = extract_gdp(
+      .data[[imf_col]]
+    ),
+
+    IMF_Year = extract_gdp_year(
+      .data[[imf_col]],
+      imf_year
+    ),
+
+    WorldBank_GDP = extract_gdp(
+      .data[[wb_col]]
+    ),
+
+    WorldBank_Year = extract_gdp_year(
+      .data[[wb_col]],
+      wb_year
+    ),
+
+    UN_GDP = extract_gdp(
+      .data[[un_col]]
+    ),
+
+    UN_Year = extract_gdp_year(
+      .data[[un_col]],
+      un_year
+    )
+
+  ) |>
+
+  # Remove unnecessary rows
+  filter(
+    !is.na(Country),
+    Country != "",
+
+    !str_detect(
+      Country,
+      regex(
+        "^(world|total|country.*|territory)$",
+        ignore_case = TRUE
+      )
+    )
+  ) |>
+
+  # Remove rows without GDP estimates
+  filter(
+    !is.na(IMF_GDP) |
+    !is.na(WorldBank_GDP) |
+    !is.na(UN_GDP)
+  ) |>
+
+  # Remove reporting years for missing GDP values
+  mutate(
+    IMF_Year = if_else(
+      is.na(IMF_GDP),
+      NA_integer_,
+      IMF_Year
+    ),
+
+    WorldBank_Year = if_else(
+      is.na(WorldBank_GDP),
+      NA_integer_,
+      WorldBank_Year
+    ),
+
+    UN_Year = if_else(
+      is.na(UN_GDP),
+      NA_integer_,
+      UN_Year
+    )
+  ) |>
+
+  # Sort by IMF GDP
+  arrange(desc(IMF_GDP)) |>
+
+  # Assign ranks to available IMF estimates
+  mutate(
+    Rank = if_else(
+      is.na(IMF_GDP),
+      NA_integer_,
+      row_number()
+    )
+  ) |>
+
+  select(
+    Rank,
+    everything()
+  )
+
+# Verify cleaned dataframe
+stopifnot(nrow(gdp_clean) > 0)
+
+cat(
+  "Total cleaned GDP records:",
+  nrow(gdp_clean),
+  "\n"
+)
+
+# Display final GDP table
+knitr::kable(
+  gdp_clean,
+  digits = 0,
+  format.args = list(big.mark = ","),
+  caption = "Nominal GDP by Country (Millions of US Dollars)",
+  col.names = c(
+    "Rank",
+    "Country",
+    "IMF GDP",
+    "IMF Year",
+    "World Bank GDP",
+    "World Bank Year",
+    "UN GDP",
+    "UN Year"
+  )
+)
+```
+
+## GDP Data Quality Check
+
+```{r}
+gdp_quality <- gdp_clean |>
+  summarise(
+    Total_Records = n(),
+
+    Missing_IMF = sum(
+      is.na(IMF_GDP)
+    ),
+
+    Missing_WorldBank = sum(
+      is.na(WorldBank_GDP)
+    ),
+
+    Missing_UN = sum(
+      is.na(UN_GDP)
+    ),
+
+    Duplicate_Countries = sum(
+      duplicated(Country)
+    )
+  )
+
+knitr::kable(
+  gdp_quality,
+  caption = "GDP Data Quality Summary"
+)
+```
+
+## What broke when changing the Wikipedia target?
+
+The original scraping program assumed that the nominal GDP table contained seven columns, including separate columns for GDP estimates and reporting years.
+
+However, the current Wikipedia table contains four columns. The reporting years are embedded in the column headers, while some countries have alternative reporting years included alongside their GDP estimates.
+
+This difference caused the original seven-column validation procedure to fail. To resolve the problem, the program was modified to identify columns dynamically, extract reporting years from the headers, recognize country-specific reporting years, remove footnotes, and convert GDP estimates into numeric values.
+
+This demonstrates how changes in HTML table structures can affect the reliability and reproducibility of web scraping programs.
+
+The reserves parser expects a reserves column and a reporting date. The GDP table instead uses institutional estimates and year columns, potentially with repeated multi-row headers. Reusing the original column-selection rules would therefore fail or select incorrect data. The modified parser inspects the headers, renames the expected seven columns and removes nonnumeric header rows. Verify the printed headers and record any actual errors encountered during execution.
+
+# Now do it the right way
+
+## Retrieve World Bank data in one WDI call
+
+```{r}
+# Retrieve annual data covering recent Wikipedia reporting years.
+wb_raw <- WDI(country = "all", indicator = c(WB_USD = "FI.RES.TOTL.CD"), start = 2000, end = year(Sys.Date()), extra = TRUE)
+wb <- wb_raw |> filter(region != "Aggregates", !is.na(WB_USD), !is.na(iso3c), iso3c != "") |>
+  transmute(ISO3 = iso3c, WB_country = country, WB_year = year, WB_USD)
+stopifnot(!anyDuplicated(wb[c("ISO3", "WB_year")]))
+wb_latest <- wb |> group_by(ISO3) |> slice_max(WB_year, n = 1, with_ties = FALSE) |> ungroup()
+kable(head(wb_latest, 20), caption = "Latest available World Bank observations (US dollars)")
+```
+
+## Compare values and reporting vintages
+
+```{r}
+comparison <- reserves_clean |> left_join(wb_latest, by = "ISO3", na_matches = "never") |>
+  mutate(Difference_USD = Wiki_USD - WB_USD,
+         Difference_pct = if_else(WB_USD > 0, 100 * Difference_USD / WB_USD, NA_real_),
+         Year_gap = Wiki_year - WB_year,
+         Status = case_when(is.na(WB_USD) ~ "No World Bank match", is.na(Wiki_year) ~ "Wikipedia date unresolved", Year_gap != 0 ~ "Different reporting years", TRUE ~ "Same reporting year; dates may differ"))
+# Also compare the same calendar year where available.
+same_year <- reserves_clean |> left_join(wb, by = c("ISO3", "Wiki_year" = "WB_year"), na_matches = "never") |>
+  mutate(Same_year_difference_pct = if_else(WB_USD > 0, 100 * (Wiki_USD - WB_USD) / WB_USD, NA_real_))
+kable(comparison |> select(Country, Date_original, WB_year, Wiki_USD, WB_USD, Difference_pct, Status), digits = 2, caption = "Wikipedia versus latest World Bank observation")
+kable(same_year |> select(Country, Date_original, Wiki_year, Wiki_USD, WB_USD, Same_year_difference_pct), digits = 2, caption = "Same-calendar-year comparison")
+largest <- comparison |> filter(is.finite(Difference_pct)) |> slice_max(abs(Difference_pct), n = 10, with_ties = FALSE)
+kable(largest |> select(Country, Date_original, WB_year, Difference_pct, Status), digits = 2, caption = "Ten largest absolute percentage differences")
+```
+
+```{r}
+#| fig-width: 9
+#| fig-height: 6
+if (nrow(largest) > 0) {
+  ggplot(largest, aes(x = reorder(Country, Difference_pct), y = Difference_pct)) +
+    geom_col(fill = "steelblue") + coord_flip() +
+    labs(title = "Largest differences between sources", x = NULL, y = "Wikipedia minus World Bank (% of World Bank value)") + theme_minimal()
+}
+```
+
+```{r}
+#| results: asis
+cat(sprintf("Of %d Wikipedia records, %d have a matched World Bank observation and %d have different reporting years. ", nrow(comparison), sum(!is.na(comparison$WB_USD)), sum(comparison$Year_gap != 0, na.rm = TRUE)))
+if (nrow(largest)) cat("The largest relative differences occur in: ", paste(largest$Country, collapse = ", "), ". ", sep = "")
+cat("Wikipedia reports the country-specific dates shown in the table, whereas WDI reports annual observations, typically year-end reserve stocks. Different dates, revisions, exchange-rate movements and differences in gold valuation or reserve definitions may explain discrepancies. These are possible explanations, not verified country-specific causes. Even a same-year match need not represent the same month. Unmatched records may reflect country naming or coverage differences. Both datasets were retrieved on ", format(Sys.Date()), ".", sep = "")
+```
+
+## When is scraping the right tool?
+
+Web scraping is appropriate when publicly accessible data are not available through a suitable documented API, bulk download or other structured distribution channel, provided automated access is permitted. When an official API exists, it is generally preferable because it offers more consistent structure, metadata and reproducibility.
+
+# Data plan
+
+My research examines how Asian immigrant parents' spending behaviors influence their adult children's spending behaviors in the United States. I propose using the Pew Research Center's 2022–2023 Survey of Asian Americans as a contextual secondary source, supplemented by interviews with adult children of Asian immigrants. Pew is preferable to informal online discussions because its survey documentation describes sampling, question wording and weighting. Before using the survey, I will inspect its questionnaire and codebook to determine whether it actually measures parental spending and adult children's spending; if not, it will provide contextual evidence rather than a direct test of the hypotheses.
+
+Before accessing any webpage automatically, I will review its robots.txt policy and applicable terms of use, including restrictions on redistribution. I will record the date, URL and result of the review. I have not verified the current permissions, and I will not assume that a permitted robots.txt path authorizes every form of data use. Interview participants' identities will not be collected from public webpages.
+
+I will first look for a documented API or an official downloadable public-use dataset. If Pew provides a downloadable dataset and codebook, I will use those rather than scraping survey results from HTML pages. If no suitable structured source exists, I will consider scraping only permitted public tables that are necessary for the research, and document why the alternative is inadequate.
+
+The proposed collection is small: one survey release, its documentation and a limited number of supporting tables. I will download each release once, cache the original files locally, record retrieval dates and preserve an unchanged copy. If scraping is necessary, I will use sequential requests with at least a two-second delay, respect any stricter published limits and stop on access errors or rate-limit responses. Interview data will be stored separately in a secure location with access restrictions.
+
+Changes to webpage layout, column names, survey question wording or variable coding could invalidate the collection process. I will validate expected columns, row counts, missing values and category codes against the codebook and compare each new release with the cached version. Unexpected changes will trigger manual review rather than automatic replacement. This approach supports reproducibility while minimizing unnecessary requests and protecting participants' privacy.

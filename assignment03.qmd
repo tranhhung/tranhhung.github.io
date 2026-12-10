@@ -1,4 +1,204 @@
 ---
-title: "Assignment 03:"
-format: html
+title: "Assignment 03: Texas County Income and Poverty"
+format:
+  html:
+    toc: true
+    toc-location: right
+    code-fold: false
+    code-tools: false
+execute:
+  echo: false
+  warning: false
+  message: false
 ---
+
+
+```{r}
+library(tidycensus)
+library(tigris)
+library(sf)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(readr)
+options(tigris_use_cache = TRUE)
+```
+
+
+```{r}
+if (!nzchar(Sys.getenv("CENSUS_API_KEY"))) {
+  stop("Census API key is missing.")
+}
+```
+
+
+```{r}
+vars <- load_variables(2024, "acs5")
+selected_vars <- vars |> filter(name %in% c("B19013_001", "B17001_002", "B17001_001"))
+knitr::kable(selected_vars, caption = "Selected ACS Variables")
+```
+
+
+```{r}
+state_abbr <- "TX"
+geo_level <- "county"
+year_acs <- 2024
+survey <- "acs5"
+my_vars <- c(income = "B19013_001", pov = "B17001_002", povden = "B17001_001")
+```
+
+
+```{r}
+acs_wide <- get_acs(geography = geo_level, variables = my_vars,
+  state = state_abbr, year = year_acs, survey = survey,
+  geometry = TRUE, output = "wide")
+nrow(acs_wide)
+names(acs_wide)
+```
+
+
+```{r}
+acs_wide <- acs_wide |> mutate(
+  County = sub(", Texas$", "", NAME),
+  pov_rate = if_else(povdenE > 0, povE / povdenE, NA_real_),
+  pov_moe = moe_prop(povE, povdenE, povM, povdenM),
+  pov_pct = pov_rate * 100,
+  pov_moe_pct = pov_moe * 100,
+  lower_ci = pmax(0, pov_pct - pov_moe_pct),
+  upper_ci = pmin(100, pov_pct + pov_moe_pct)
+)
+```
+
+# Choropleth map
+
+```{r}
+acs_wide <- acs_wide |> mutate(income_group = cut(incomeE,
+  breaks = c(-Inf, 40000, 60000, 80000, 100000, 120000, Inf),
+  labels = c("Under $40,000", "$40,000–$59,999", "$60,000–$79,999",
+    "$80,000–$99,999", "$100,000–$119,999", "$120,000 and above"),
+  right = FALSE))
+```
+
+```{r}
+#| label: fig-income
+#| fig-cap: "Median household income across Texas counties."
+income_map <- ggplot(acs_wide) +
+  geom_sf(aes(fill = income_group), color = "white", linewidth = 0.15) +
+  scale_fill_manual(name = "Median Household Income", values = c(
+    "Under $40,000" = "#440154",
+    "$40,000–$59,999" = "#414487",
+    "$60,000–$79,999" = "#2A788E",
+    "$80,000–$99,999" = "#22A884",
+    "$100,000–$119,999" = "#7AD151",
+    "$120,000 and above" = "#FDE725"),
+    na.value = "grey85", drop = FALSE, guide = "legend") +
+  coord_sf(crs = 3083, datum = NA) +
+  labs(title = "Median Household Income Across Texas Counties",
+    subtitle = "2020–2024 American Community Survey",
+    caption = "Source: U.S. Census Bureau, ACS 5-Year Estimates") +
+  theme_void(base_size = 12) +
+  theme(plot.title = element_text(size = 17, face = "bold", hjust = 0.5),
+    plot.subtitle = element_text(size = 11, color = "grey40", hjust = 0.5),
+    plot.caption = element_text(size = 9, color = "grey40", hjust = 1),
+    legend.position = "right", legend.title = element_text(size = 10, face = "bold"),
+    legend.text = element_text(size = 9), legend.key.size = grid::unit(0.5, "cm"),
+    plot.margin = margin(15, 15, 15, 15))
+print(income_map)
+```
+
+# Top and bottom ten counties
+
+```{r}
+poverty_data <- acs_wide |> st_drop_geometry() |>
+  filter(is.finite(pov_pct)) |> arrange(desc(pov_pct), County) |>
+  mutate(Rank = row_number())
+```
+
+```{r}
+top10 <- poverty_data |> slice_head(n = 10)
+```
+
+```{r}
+bottom10 <- poverty_data |> slice_tail(n = 10) |> arrange(pov_pct, County)
+```
+
+```{r}
+format_table <- function(data) {
+  data |> transmute(Rank, County,
+    `Poverty Rate (%)` = round(pov_pct, 2),
+    `MOE (± pp)` = round(pov_moe_pct, 2),
+    `Lower 90% CI (%)` = round(lower_ci, 2),
+    `Upper 90% CI (%)` = round(upper_ci, 2))
+}
+```
+
+## Highest poverty rate table
+
+```{r}
+knitr::kable(format_table(top10), caption = "Ten Texas Counties with the Highest Poverty Rates", digits = 2, align = c("r", "l", "r", "r", "r", "r"))
+```
+
+## Lowest poverty rate table
+
+```{r}
+knitr::kable(format_table(bottom10), caption = "Ten Texas Counties with the Lowest Poverty Rates", digits = 2, align = c("r", "l", "r", "r", "r", "r"))
+```
+
+# Uncertainty check
+
+```{r}
+ranked_counties <- bind_rows(top10, bottom10) |>
+  filter(is.finite(lower_ci), is.finite(upper_ci))
+```
+
+```{r}
+pairs <- merge(ranked_counties, ranked_counties, by = NULL, suffixes = c("_1", "_2")) |>
+  filter(Rank_1 < Rank_2, lower_ci_1 <= upper_ci_2, lower_ci_2 <= upper_ci_1) |>
+  mutate(rank_difference = Rank_2 - Rank_1,
+    overlap_lower = pmax(lower_ci_1, lower_ci_2),
+    overlap_upper = pmin(upper_ci_1, upper_ci_2)) |>
+  arrange(rank_difference, Rank_1)
+```
+
+
+```{r}
+overlap_pair <- pairs |> slice_head(n = 1)
+```
+
+## Uncertainty comparison table
+
+```{r}
+if (nrow(overlap_pair) > 0) {
+  uncertainty_data <- tibble(
+    County = c(overlap_pair$County_1, overlap_pair$County_2),
+    Rank = c(overlap_pair$Rank_1, overlap_pair$Rank_2),
+    pov_pct = c(overlap_pair$pov_pct_1, overlap_pair$pov_pct_2),
+    pov_moe_pct = c(overlap_pair$pov_moe_pct_1, overlap_pair$pov_moe_pct_2),
+    lower_ci = c(overlap_pair$lower_ci_1, overlap_pair$lower_ci_2),
+    upper_ci = c(overlap_pair$upper_ci_1, overlap_pair$upper_ci_2))
+  print(knitr::kable(format_table(uncertainty_data),
+    caption = "Counties with Overlapping 90% Confidence Intervals", digits = 2))
+} else {
+  cat("No overlapping confidence intervals were found.")
+}
+```
+
+## Uncertainty interpretation
+
+```{r}
+#| results: asis
+if (nrow(overlap_pair) > 0) {
+  cat(sprintf(paste0(
+    "%s is ranked number %d, with an estimated poverty rate of %.2f%% and a margin of error of %.2f percentage points. Its 90%% confidence interval ranges from %.2f%% to %.2f%%.\n\n",
+    "%s is ranked number %d, with an estimated poverty rate of %.2f%% and a margin of error of %.2f percentage points. Its 90%% confidence interval ranges from %.2f%% to %.2f%%.\n\n",
+    "The confidence intervals overlap between %.2f%% and %.2f%%. Although these counties occupy different positions in the poverty rankings, their relative positions should be interpreted cautiously because of sampling uncertainty.\n\n",
+    "The ranking reflects the order of the point estimates, but it does not establish a statistically significant difference. A formal statistical comparison would be necessary to determine whether the observed difference is statistically significant."),
+    overlap_pair$County_1, overlap_pair$Rank_1, overlap_pair$pov_pct_1,
+    overlap_pair$pov_moe_pct_1, overlap_pair$lower_ci_1, overlap_pair$upper_ci_1,
+    overlap_pair$County_2, overlap_pair$Rank_2, overlap_pair$pov_pct_2,
+    overlap_pair$pov_moe_pct_2, overlap_pair$lower_ci_2, overlap_pair$upper_ci_2,
+    overlap_pair$overlap_lower, overlap_pair$overlap_upper))
+} else {
+  cat("No overlapping confidence intervals were identified.")
+}
+```
