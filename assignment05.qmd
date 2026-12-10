@@ -1,0 +1,424 @@
+---
+title: "Assignment 05: Government Data Collection"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+## Search Government Documents
+
+The purpose of this assignment is to collect government 
+documents using the Government Publishing Office (GPO) 
+GovInfo API.
+
+The analysis focuses on congressional hearings associated 
+with the Senate Committee on Foreign Relations, sorted 
+by publication date from newest to oldest.
+
+The search query used on the GovInfo website is:
+
+`collection:(CHRG) AND "Committee on Foreign Relations"`
+
+Source: [GovInfo](https://www.govinfo.gov/app/search/)
+
+
+```{r}
+library(httr2)
+library(jsonlite)
+library(dplyr)
+library(tidyr)
+library(readr)
+library(knitr)
+```
+
+
+```{r}
+api_key <- Sys.getenv("GOVINFO_API_KEY")
+
+if (!nzchar(api_key)) {
+  stop("GovInfo API key is missing.")
+}
+```
+
+The GovInfo API provides programmatic access to official 
+government publications and congressional documents.
+
+## Retrieve Available Government Collections
+
+The following table presents the available government 
+document collections accessible through the GovInfo API.
+
+```{r}
+collections <- httr2::request(
+  "https://api.govinfo.gov/collections"
+) |>
+  httr2::req_url_query(api_key = api_key) |>
+  httr2::req_retry(max_tries = 3) |>
+  httr2::req_perform() |>
+  httr2::resp_body_json(simplifyVector = TRUE)
+
+collections_df <- as_tibble(collections$collections)
+
+collections_display <- collections_df |>
+  select(any_of(c(
+    "collectionCode",
+    "collectionName",
+    "packageCount",
+    "granuleCount"
+  )))
+
+knitr::kable(
+  collections_display,
+  caption = "Available GovInfo Collections"
+)
+```
+
+## Retrieve Congressional Hearings
+
+The collection code CHRG represents Congressional Hearings.
+
+The following records represent congressional hearing 
+documents modified since January 1, 2026.
+
+```{r}
+hearings <- httr2::request(
+  "https://api.govinfo.gov/collections/CHRG/2026-01-01T00:00:00Z"
+) |>
+  httr2::req_url_query(
+    api_key = api_key,
+    pageSize = 100,
+    offsetMark = "*"
+  ) |>
+  httr2::req_retry(max_tries = 3) |>
+  httr2::req_perform() |>
+  httr2::resp_body_json(simplifyVector = TRUE)
+
+hearings_df <- as_tibble(hearings$packages)
+
+hearings_display <- hearings_df |>
+  select(any_of(c(
+    "packageId",
+    "title",
+    "dateIssued",
+    "lastModified"
+  ))) |>
+  head(10)
+
+knitr::kable(
+  hearings_display,
+  caption = "Recent Congressional Hearing Documents"
+)
+```
+
+## Search Committee on Foreign Relations Hearings
+
+The GovInfo Search API allows users to retrieve government 
+documents using specific keywords, collection filters, 
+and sorting criteria.
+
+```{r}
+body <- list(
+  query = 'collection:(CHRG) AND "Committee on Foreign Relations"',
+  pageSize = 100,
+  offsetMark = "*",
+  sorts = list(
+    list(
+      field = "publishdate",
+      sortOrder = "DESC"
+    )
+  )
+)
+
+found <- httr2::request(
+  "https://api.govinfo.gov/search"
+) |>
+  httr2::req_url_query(api_key = api_key) |>
+  httr2::req_body_json(body) |>
+  httr2::req_retry(max_tries = 3) |>
+  httr2::req_perform() |>
+  httr2::resp_body_json(simplifyVector = TRUE)
+
+if (length(found$results) == 0) {
+  stop("No search results were returned.")
+}
+
+search_df <- as_tibble(found$results)
+```
+
+### Search Results
+
+```{r}
+search_display <- search_df |>
+  select(any_of(c(
+    "packageId",
+    "title",
+    "dateIssued",
+    "collectionCode"
+  ))) |>
+  head(20)
+
+knitr::kable(
+  search_display,
+  caption = "Committee on Foreign Relations Search Results"
+)
+```
+
+### Number of Search Results
+
+```{r}
+search_summary <- tibble(
+  Description = c(
+    "Records retrieved on first page",
+    "Maximum records requested per page"
+  ),
+  Count = c(
+    nrow(search_df),
+    body$pageSize
+  )
+)
+
+knitr::kable(
+  search_summary,
+  caption = "Search Results Summary"
+)
+```
+
+## Retrieve Individual Document Metadata
+
+The package summary endpoint provides detailed metadata 
+for an individual government document, including its 
+title, publication date, and available download formats.
+
+```{r}
+package_id <- search_df$packageId[1]
+
+package_summary <- httr2::request(
+  paste0(
+    "https://api.govinfo.gov/packages/",
+    package_id,
+    "/summary"
+  )
+) |>
+  httr2::req_url_query(api_key = api_key) |>
+  httr2::req_retry(max_tries = 3) |>
+  httr2::req_perform() |>
+  httr2::resp_body_json()
+```
+
+### Document Information
+
+```{r}
+get_value <- function(x) {
+  if (is.null(x) || length(x) == 0) {
+    return(NA_character_)
+  }
+
+  paste(unlist(x), collapse = "; ")
+}
+
+metadata_df <- tibble(
+  Attribute = c(
+    "Package ID",
+    "Title",
+    "Date Issued",
+    "Collection Code",
+    "Last Modified",
+    "Publisher"
+  ),
+  Value = c(
+    get_value(package_summary$packageId),
+    get_value(package_summary$title),
+    get_value(package_summary$dateIssued),
+    get_value(package_summary$collectionCode),
+    get_value(package_summary$lastModified),
+    get_value(package_summary$publisher)
+  )
+)
+
+knitr::kable(
+  metadata_df,
+  caption = "Individual Document Metadata"
+)
+```
+
+### Available Download Formats
+
+```{r}
+download_links <- package_summary$download
+
+if (!is.null(download_links) &&
+    length(download_links) > 0) {
+
+  download_df <- tibble(
+    Format = names(download_links),
+    URL = vapply(
+      download_links,
+      get_value,
+      character(1)
+    )
+  )
+
+  knitr::kable(
+    download_df,
+    caption = "Available Document Download Formats"
+  )
+
+} else {
+
+  cat("No download links were returned.")
+
+}
+```
+
+## Retrieve Multiple Pages of Search Results
+
+The GovInfo API uses an offsetMark to retrieve additional 
+pages of search results. Pagination allows researchers 
+to collect records beyond the initial page.
+
+```{r}
+all_results <- list()
+
+offset <- "*"
+page <- 1
+seen_offsets <- character()
+
+repeat {
+
+  if (offset %in% seen_offsets) {
+    break
+  }
+
+  seen_offsets <- c(seen_offsets, offset)
+
+  body$offsetMark <- offset
+
+  response <- httr2::request(
+    "https://api.govinfo.gov/search"
+  ) |>
+    httr2::req_url_query(api_key = api_key) |>
+    httr2::req_body_json(body) |>
+    httr2::req_retry(max_tries = 3) |>
+    httr2::req_perform() |>
+    httr2::resp_body_json(simplifyVector = TRUE)
+
+  if (is.null(response$results) ||
+      length(response$results) == 0) {
+    break
+  }
+
+  page_df <- as_tibble(response$results)
+
+  if (nrow(page_df) == 0) {
+    break
+  }
+
+  all_results[[page]] <- page_df
+
+  next_offset <- response$offsetMark
+
+  if (is.null(next_offset) ||
+      length(next_offset) == 0 ||
+      !nzchar(next_offset) ||
+      identical(next_offset, offset)) {
+    break
+  }
+
+  offset <- next_offset
+  page <- page + 1
+
+  Sys.sleep(0.5)
+}
+
+if (length(all_results) == 0) {
+  stop("No records were collected.")
+}
+
+hearings_raw <- bind_rows(all_results)
+
+hearings_all <- hearings_raw |>
+  distinct(packageId, .keep_all = TRUE)
+```
+
+### 8.1. Data Collection Summary
+
+```{r}
+collection_summary <- tibble(
+  Description = c(
+    "Pages retrieved",
+    "Total records collected",
+    "Duplicate package IDs removed",
+    "Unique government documents"
+  ),
+  Count = c(
+    length(all_results),
+    nrow(hearings_raw),
+    nrow(hearings_raw) - nrow(hearings_all),
+    nrow(hearings_all)
+  )
+)
+
+knitr::kable(
+  collection_summary,
+  caption = "Government Document Collection Summary"
+)
+```
+
+### Preview of Collected Documents
+
+```{r}
+final_display <- hearings_all |>
+  select(any_of(c(
+    "packageId",
+    "title",
+    "dateIssued",
+    "collectionCode"
+  ))) |>
+  head(20)
+
+knitr::kable(
+  final_display,
+  caption = "Preview of Collected Government Documents"
+)
+```
+
+## Export Government Documents
+
+The collected government document metadata is exported 
+to a CSV file for subsequent analysis.
+
+```{r}
+hearings_export <- hearings_all |>
+  select(where(function(x) !is.list(x)))
+
+readr::write_csv(
+  hearings_export,
+  "govinfo_hearings.csv"
+)
+```
+
+The complete dataset is available below.
+
+[Download Government Hearings Dataset (CSV)](govinfo_hearings.csv)
+
+## Conclusion
+
+This assignment demonstrates how government documents 
+can be collected programmatically through the GovInfo API.
+
+The process includes retrieving government collections, 
+searching congressional hearings, accessing individual 
+document metadata, handling pagination, removing duplicate 
+package identifiers, and exporting the collected data 
+for further analysis.
+
+## References
+
+- [GovInfo Official Website](https://www.govinfo.gov/)
+- [GovInfo API Documentation](https://api.govinfo.gov/docs)
+- [U.S. Government Publishing Office](https://www.gpo.gov/)
