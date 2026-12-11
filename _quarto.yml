@@ -1,4 +1,3 @@
-
 project:
   type: website
   output-dir: _site
@@ -10,6 +9,7 @@ project:
     - assignment03.qmd
     - assignment04.qmd
     - assignment05.qmd
+    - assignment06.qmd
 
 website:
   navbar:
@@ -30,6 +30,7 @@ website:
           - text: "Assignment 05"
             href: assignment05.qmd
           - text: "Assignment 06"
+            href: assignment06.qmd
           - text: "Assignment 07"
           - text: "Assignment 08"
 
