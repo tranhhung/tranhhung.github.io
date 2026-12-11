@@ -17,7 +17,9 @@ website:
         - text: "Assignment 04"
           href: assignment04.qmd
         - text: "Assignment 05"
+          href: assignment05.qmd
         - text: "Assignment 06"
+          href: assignment06.qmd
         - text: "Assignment 07"
         - text: "Assignment 08"
       - text: "Group Project"
