@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Assignment 06: Text Analytics with Quanteda</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-172ba59bd5e0b52282274ba0c0cc16fc.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-assignments" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Assignments</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-assignments">    
+        <li>
+    <a class="dropdown-item" href="./assignment01.html">
+ <span class="dropdown-text">Assignment 01</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./assignment02.html">
+ <span class="dropdown-text">Assignment 02</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./assignment03.html">
+ <span class="dropdown-text">Assignment 03</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./assignment04.html">
+ <span class="dropdown-text">Assignment 04</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./assignment05.html">
+ <span class="dropdown-text">Assignment 05</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./assignment06.html">
+ <span class="dropdown-text">Assignment 06</span></a>
+  </li>  
+        <li class="dropdown-header">Assignment 07</li>
+        <li class="dropdown-header">Assignment 08</li>
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-group-project" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Group Project</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-group-project">    
+        <li>
+    <a class="dropdown-item" href="https://tranhhung.github.io/epps6302/">
+ <span class="dropdown-text">Final Project</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./about.html"> 
+<span class="menu-text">About Me</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a>
+  <ul class="collapse">
+  <li><a href="#word-frequency-visualization" id="toc-word-frequency-visualization" class="nav-link" data-scroll-target="#word-frequency-visualization">Word frequency visualization</a></li>
+  <li><a href="#word-cloud" id="toc-word-cloud" class="nav-link" data-scroll-target="#word-cloud">Word cloud</a></li>
+  <li><a href="#hashtag-network" id="toc-hashtag-network" class="nav-link" data-scroll-target="#hashtag-network">Hashtag network</a></li>
+  <li><a href="#mention-network" id="toc-mention-network" class="nav-link" data-scroll-target="#mention-network">Mention network</a></li>
+  <li><a href="#latent-semantic-analysis" id="toc-latent-semantic-analysis" class="nav-link" data-scroll-target="#latent-semantic-analysis">Latent Semantic Analysis</a></li>
+  </ul></li>
+  <li><a href="#presidential-documents-from-govinfo" id="toc-presidential-documents-from-govinfo" class="nav-link" data-scroll-target="#presidential-documents-from-govinfo">Presidential documents from GovInfo</a>
+  <ul class="collapse">
+  <li><a href="#collect-presidential-documents" id="toc-collect-presidential-documents" class="nav-link" data-scroll-target="#collect-presidential-documents">Collect presidential documents</a></li>
+  <li><a href="#retrieve-full-text-documents" id="toc-retrieve-full-text-documents" class="nav-link" data-scroll-target="#retrieve-full-text-documents">Retrieve full-text documents</a></li>
+  <li><a href="#create-collection-log-and-manifest" id="toc-create-collection-log-and-manifest" class="nav-link" data-scroll-target="#create-collection-log-and-manifest">Create collection log and manifest</a></li>
+  <li><a href="#documents-by-administration" id="toc-documents-by-administration" class="nav-link" data-scroll-target="#documents-by-administration">Documents by administration</a></li>
+  <li><a href="#keyword-in-context-analysis" id="toc-keyword-in-context-analysis" class="nav-link" data-scroll-target="#keyword-in-context-analysis">Keyword-in-context analysis</a></li>
+  <li><a href="#keyness-by-presidential-administration" id="toc-keyness-by-presidential-administration" class="nav-link" data-scroll-target="#keyness-by-presidential-administration">Keyness by presidential administration</a></li>
+  </ul></li>
+  <li><a href="#presidential-inaugural-addresses" id="toc-presidential-inaugural-addresses" class="nav-link" data-scroll-target="#presidential-inaugural-addresses">Presidential inaugural addresses</a>
+  <ul class="collapse">
+  <li><a href="#import-the-inaugural-corpus" id="toc-import-the-inaugural-corpus" class="nav-link" data-scroll-target="#import-the-inaugural-corpus">Import the inaugural corpus</a></li>
+  <li><a href="#check-the-latest-inaugural-address" id="toc-check-the-latest-inaugural-address" class="nav-link" data-scroll-target="#check-the-latest-inaugural-address">Check the latest inaugural address</a></li>
+  <li><a href="#document-length" id="toc-document-length" class="nav-link" data-scroll-target="#document-length">Document length</a></li>
+  <li><a href="#lexical-diversity" id="toc-lexical-diversity" class="nav-link" data-scroll-target="#lexical-diversity">Lexical diversity</a></li>
+  <li><a href="#readability-analysis" id="toc-readability-analysis" class="nav-link" data-scroll-target="#readability-analysis">Readability analysis</a></li>
+  <li><a href="#summary-statistics" id="toc-summary-statistics" class="nav-link" data-scroll-target="#summary-statistics">Summary statistics</a></li>
+  <li><a href="#cosine-similarity" id="toc-cosine-similarity" class="nav-link" data-scroll-target="#cosine-similarity">Cosine similarity</a></li>
+  <li><a href="#keyness-by-political-party" id="toc-keyness-by-political-party" class="nav-link" data-scroll-target="#keyness-by-political-party">Keyness by political party</a></li>
+  </ul></li>
+  <li><a href="#wordfish-analysis" id="toc-wordfish-analysis" class="nav-link" data-scroll-target="#wordfish-analysis">Wordfish analysis</a>
+  <ul class="collapse">
+  <li><a href="#what-is-wordfish" id="toc-what-is-wordfish" class="nav-link" data-scroll-target="#what-is-wordfish">What is Wordfish?</a></li>
+  <li><a href="#prepare-the-document-feature-matrix" id="toc-prepare-the-document-feature-matrix" class="nav-link" data-scroll-target="#prepare-the-document-feature-matrix">Prepare the document-feature matrix</a></li>
+  <li><a href="#estimate-the-wordfish-model" id="toc-estimate-the-wordfish-model" class="nav-link" data-scroll-target="#estimate-the-wordfish-model">Estimate the Wordfish model</a></li>
+  <li><a href="#visualize-wordfish-positions" id="toc-visualize-wordfish-positions" class="nav-link" data-scroll-target="#visualize-wordfish-positions">Visualize Wordfish positions</a></li>
+  <li><a href="#word-discrimination-parameters" id="toc-word-discrimination-parameters" class="nav-link" data-scroll-target="#word-discrimination-parameters">Word discrimination parameters</a></li>
+  <li><a href="#explore-the-estimated-dimension" id="toc-explore-the-estimated-dimension" class="nav-link" data-scroll-target="#explore-the-estimated-dimension">Explore the estimated dimension</a></li>
+  <li><a href="#why-must-the-direction-be-specified" id="toc-why-must-the-direction-be-specified" class="nav-link" data-scroll-target="#why-must-the-direction-be-specified">Why must the direction be specified?</a></li>
+  </ul></li>
+  <li><a href="#analytical-report" id="toc-analytical-report" class="nav-link" data-scroll-target="#analytical-report">Analytical report</a>
+  <ul class="collapse">
+  <li><a href="#public-discourse-and-government-communication" id="toc-public-discourse-and-government-communication" class="nav-link" data-scroll-target="#public-discourse-and-government-communication">Public discourse and government communication</a></li>
+  <li><a href="#presidential-inaugural-addresses-1" id="toc-presidential-inaugural-addresses-1" class="nav-link" data-scroll-target="#presidential-inaugural-addresses-1">Presidential inaugural addresses</a></li>
+  <li><a href="#interpretation-of-wordfish" id="toc-interpretation-of-wordfish" class="nav-link" data-scroll-target="#interpretation-of-wordfish">Interpretation of Wordfish</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
+  </ul></li>
+  <li><a href="#cpd-data-collection-note" id="toc-cpd-data-collection-note" class="nav-link" data-scroll-target="#cpd-data-collection-note">CPD data collection note</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Assignment 06: Text Analytics with Quanteda</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>This assignment examines three different sources of political text using quantitative text analysis. These sources include archived Twitter posts collected during the November 2021 Biden–Xi summit, presidential documents obtained from GovInfo, and United States presidential inaugural addresses since 1945.</p>
+<p>The analysis employs word frequency, social networks, latent semantic analysis, keyword-in-context, keyness, lexical diversity, readability, cosine similarity, and Wordfish.</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Archived Twitter dataset has not been supplied.</code></pre>
+</div>
+</div>
+<section id="word-frequency-visualization" class="level3">
+<h3 class="anchored" data-anchor-id="word-frequency-visualization">Word frequency visualization</h3>
+</section>
+<section id="word-cloud" class="level3">
+<h3 class="anchored" data-anchor-id="word-cloud">Word cloud</h3>
+</section>
+<section id="hashtag-network" class="level3">
+<h3 class="anchored" data-anchor-id="hashtag-network">Hashtag network</h3>
+<p>The hashtag network illustrates relationships between hashtags appearing together in the same tweet. Larger nodes represent hashtags connected to more distinct hashtags.</p>
+</section>
+<section id="mention-network" class="level3">
+<h3 class="anchored" data-anchor-id="mention-network">Mention network</h3>
+<p>This network represents accounts mentioned together in tweets. It does not necessarily represent direct communication or interaction between those accounts.</p>
+</section>
+<section id="latent-semantic-analysis" class="level3">
+<h3 class="anchored" data-anchor-id="latent-semantic-analysis">Latent Semantic Analysis</h3>
+<p>Latent Semantic Analysis identifies patterns of word usage across documents. Words located near one another may reflect related contexts, although the dimensions require substantive interpretation.</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>GovInfo API key is configured.</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>GovInfo Search Parameters</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Parameter</th>
+<th style="text-align: left;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Source</td>
+<td style="text-align: left;">GovInfo</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Collection</td>
+<td style="text-align: left;">Compilation of Presidential Documents</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Search phrase</td>
+<td style="text-align: left;">Xi Jinping</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Start date</td>
+<td style="text-align: left;">2021-01-20</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">End date</td>
+<td style="text-align: left;">See search snapshot below</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+</section>
+<section id="presidential-documents-from-govinfo" class="level2">
+<h2 class="anchored" data-anchor-id="presidential-documents-from-govinfo">Presidential documents from GovInfo</h2>
+<section id="collect-presidential-documents" class="level3">
+<h3 class="anchored" data-anchor-id="collect-presidential-documents">Collect presidential documents</h3>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Using cached GovInfo search from 2026-12-09 19:30:55.214955</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Search results retrieved: 416</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Search snapshot end date: 2026-12-09</code></pre>
+</div>
+</div>
+</section>
+<section id="retrieve-full-text-documents" class="level3">
+<h3 class="anchored" data-anchor-id="retrieve-full-text-documents">Retrieve full-text documents</h3>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Presidential Document Collection Summary</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Indicator</th>
+<th style="text-align: right;">Count</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Search results</td>
+<td style="text-align: right;">416</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Unique packages attempted</td>
+<td style="text-align: right;">416</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Successful downloads</td>
+<td style="text-align: right;">416</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Failed downloads</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Documents selected</td>
+<td style="text-align: right;">416</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="create-collection-log-and-manifest" class="level3">
+<h3 class="anchored" data-anchor-id="create-collection-log-and-manifest">Create collection log and manifest</h3>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>GovInfo Collection Log</caption>
+<colgroup>
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 5%">
+<col style="width: 4%">
+<col style="width: 34%">
+<col style="width: 6%">
+<col style="width: 6%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 3%">
+<col style="width: 4%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">collection_date</th>
+<th style="text-align: left;">rendered_at</th>
+<th style="text-align: left;">source</th>
+<th style="text-align: left;">collection</th>
+<th style="text-align: left;">query</th>
+<th style="text-align: left;">api_configured</th>
+<th style="text-align: right;">search_results</th>
+<th style="text-align: right;">attempted</th>
+<th style="text-align: right;">downloaded</th>
+<th style="text-align: right;">failed</th>
+<th style="text-align: right;">selected</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">2026-12-09 19:30:55.214955</td>
+<td style="text-align: left;">2026-12-11 08:53:47.797755</td>
+<td style="text-align: left;">GovInfo API</td>
+<td style="text-align: left;">CPD</td>
+<td style="text-align: left;">collection:CPD AND “Xi Jinping” AND publishdate:range(2021-01-20,2026-12-09)</td>
+<td style="text-align: left;">TRUE</td>
+<td style="text-align: right;">416</td>
+<td style="text-align: right;">416</td>
+<td style="text-align: right;">416</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">416</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Download the collection documentation:</p>
+<ul>
+<li><a href="assignment06_data/cpd_manifest.csv">CPD Collection Manifest</a></li>
+<li><a href="assignment06_data/cpd_collection_log.csv">CPD Collection Log</a></li>
+</ul>
+</section>
+<section id="documents-by-administration" class="level3">
+<h3 class="anchored" data-anchor-id="documents-by-administration">Documents by administration</h3>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="assignment06_files/figure-html/unnamed-chunk-12-1.png" class="img-fluid figure-img" width="768"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="keyword-in-context-analysis" class="level3">
+<h3 class="anchored" data-anchor-id="keyword-in-context-analysis">Keyword-in-context analysis</h3>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Xi Jinping in Presidential Documents</caption>
+<colgroup>
+<col style="width: 9%">
+<col style="width: 41%">
+<col style="width: 7%">
+<col style="width: 41%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">docname</th>
+<th style="text-align: left;">pre</th>
+<th style="text-align: left;">keyword</th>
+<th style="text-align: left;">post</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">DCPD-202100132</td>
+<td style="text-align: left;">I was on the phone for 2 straight hours with</td>
+<td style="text-align: left;">Xi Jinping</td>
+<td style="text-align: left;">. And you all know as well as I do</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">DCPD-202100132</td>
+<td style="text-align: left;">to Sen . James M . Inhofe ; and President</td>
+<td style="text-align: left;">Xi Jinping</td>
+<td style="text-align: left;">of China . Secretary of Transportation Peter P.M . Buttigieg</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">DCPD-202100132</td>
+<td style="text-align: left;">Thomas R . ; Inhofe , James M . ;</td>
+<td style="text-align: left;">Xi Jinping</td>
+<td style="text-align: left;">. Subjects : China : President ; Congress : Members</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">DCPD-202100146</td>
+<td style="text-align: left;">. So the central—to vastly overstate it—the central principle of</td>
+<td style="text-align: left;">Xi Jinping</td>
+<td style="text-align: left;">is that there must be a united , tightly controlled</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">DCPD-202100146</td>
+<td style="text-align: left;">Salas , Layla ; Trump , Donald J . ;</td>
+<td style="text-align: left;">Xi Jinping</td>
+<td style="text-align: left;">. Subjects : Business and industry : Small businesses ,</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">DCPD-202100229</td>
+<td style="text-align: left;">Kenny of Ireland ; former President Barack Obama ; President</td>
+<td style="text-align: left;">Xi Jinping</td>
+<td style="text-align: left;">of China ; and White House Press Secretary Jennifer R</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">DCPD-202100229</td>
+<td style="text-align: left;">Psaki , Jennifer R . ; Sloat , Amanda ;</td>
+<td style="text-align: left;">Xi Jinping</td>
+<td style="text-align: left;">. Subjects : China : President ; Civil rights :</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">DCPD-202100238</td>
+<td style="text-align: left;">who we are . Closing comment : I was with</td>
+<td style="text-align: left;">Xi Jinping</td>
+<td style="text-align: left;">in China . I spent more time with him ,</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">DCPD-202100238</td>
+<td style="text-align: left;">Michael E . Duggan of Detroit , MI ; President</td>
+<td style="text-align: left;">Xi Jinping</td>
+<td style="text-align: left;">of China , in his former capacity as Vice President</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">DCPD-202100238</td>
+<td style="text-align: left;">Walensky , Rochelle P . ; Walke , Henry ;</td>
+<td style="text-align: left;">Xi Jinping</td>
+<td style="text-align: left;">. Subjects : China : Prime Minister ; Diseases :</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">DCPD-202100258</td>
+<td style="text-align: left;">the relationship with China really is about . I’ve known</td>
+<td style="text-align: left;">Xi Jinping</td>
+<td style="text-align: left;">for a long time . Allegedly , by the time</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">DCPD-202100258</td>
+<td style="text-align: left;">as Vice President , I had spent more time with</td>
+<td style="text-align: left;">Xi Jinping</td>
+<td style="text-align: left;">than any world leader had , because President Obama and</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">DCPD-202100258</td>
+<td style="text-align: left;">, Vladimir Vladimirovich ; Trump , Donald J . ;</td>
+<td style="text-align: left;">Xi Jinping</td>
+<td style="text-align: left;">. Subjects : Afghanistan : President ; Afghanistan : U.S</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">DCPD-202100259</td>
+<td style="text-align: left;">have a comment on the Georgia election law ? President</td>
+<td style="text-align: left;">Xi Jinping</td>
+<td style="text-align: left;">of China / President Vladimir Vladimirovich Putin of Russia /</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">DCPD-202100259</td>
+<td style="text-align: left;">: Johnson , Boris ; Putin , Vladimir Vladimirovich ;</td>
+<td style="text-align: left;">Xi Jinping</td>
+<td style="text-align: left;">. Subjects : China : President ; Communications : News</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">DCPD-202100271</td>
+<td style="text-align: left;">to imagine again . I had a long discussion with</td>
+<td style="text-align: left;">Xi Jinping</td>
+<td style="text-align: left;">, the leader of China , when he called to</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">DCPD-202100271</td>
+<td style="text-align: left;">William M . ; Wolf , Thomas W . ;</td>
+<td style="text-align: left;">Xi Jinping</td>
+<td style="text-align: left;">. Subjects : Business and industry : Domestic investment ,</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">DCPD-202100295</td>
+<td style="text-align: left;">Senate Minority Leader A . Mitchell McConnell ; and President</td>
+<td style="text-align: left;">Xi Jinping</td>
+<td style="text-align: left;">of China . Categories : Addresses and Remarks : COVID–19</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">DCPD-202100295</td>
+<td style="text-align: left;">Francis , Pope ; McConnell , A . Mitchell ;</td>
+<td style="text-align: left;">Xi Jinping</td>
+<td style="text-align: left;">; Yellen , Janet L . Subjects : China :</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">DCPD-202100347</td>
+<td style="text-align: left;">Charles E . ; Trump , Donald J . ;</td>
+<td style="text-align: left;">Xi Jinping</td>
+<td style="text-align: left;">. Subjects : Afghanistan : U.S . military forces :</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">DCPD-202100421</td>
+<td style="text-align: left;">L . ; Van Ovost , Jacqueline D . ;</td>
+<td style="text-align: left;">Xi Jinping</td>
+<td style="text-align: left;">. Subjects : Armed Forces , U.S . : Military</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">DCPD-202100447</td>
+<td style="text-align: left;">Clinton A . ; Scott , Robert C . ;</td>
+<td style="text-align: left;">Xi Jinping</td>
+<td style="text-align: left;">. Subjects : Afghanistan : U.S . military forces :</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">DCPD-202100453</td>
+<td style="text-align: left;">, former adjutant general , Delaware National Guard ; President</td>
+<td style="text-align: left;">Xi Jinping</td>
+<td style="text-align: left;">of China ; and President Vladimir Vladimirovich Putin of Russia</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">DCPD-202100453</td>
+<td style="text-align: left;">, Vladimir Vladimirovich ; Vavala , Francis D . ;</td>
+<td style="text-align: left;">Xi Jinping</td>
+<td style="text-align: left;">. Subjects : Armed Forces , U.S : Military families</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">DCPD-202100500</td>
+<td style="text-align: left;">China . And again , we’re not looking—as I’ve told</td>
+<td style="text-align: left;">Xi Jinping</td>
+<td style="text-align: left;">myself , I’m not looking for conflict . Where we</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Keyword-in-context analysis provides information about the language surrounding references to Xi Jinping. Unlike simple word counts, it allows researchers to examine how political leaders are discussed within individual documents.</p>
+</section>
+<section id="keyness-by-presidential-administration" class="level3">
+<h3 class="anchored" data-anchor-id="keyness-by-presidential-administration">Keyness by presidential administration</h3>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="assignment06_files/figure-html/unnamed-chunk-14-1.png" class="img-fluid figure-img" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Positive keyness scores indicate words disproportionately associated with the Biden administration, while negative scores indicate words disproportionately associated with the Trump administration.</p>
+</section>
+</section>
+<section id="presidential-inaugural-addresses" class="level2">
+<h2 class="anchored" data-anchor-id="presidential-inaugural-addresses">Presidential inaugural addresses</h2>
+<section id="import-the-inaugural-corpus" class="level3">
+<h3 class="anchored" data-anchor-id="import-the-inaugural-corpus">Import the inaugural corpus</h3>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Presidential Inaugural Addresses Since 1945</caption>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Year</th>
+<th style="text-align: left;">President</th>
+<th style="text-align: left;">FirstName</th>
+<th style="text-align: left;">Party</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1945</td>
+<td style="text-align: left;">Roosevelt</td>
+<td style="text-align: left;">Franklin D.</td>
+<td style="text-align: left;">Democratic</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1949</td>
+<td style="text-align: left;">Truman</td>
+<td style="text-align: left;">Harry S.</td>
+<td style="text-align: left;">Democratic</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1953</td>
+<td style="text-align: left;">Eisenhower</td>
+<td style="text-align: left;">Dwight D.</td>
+<td style="text-align: left;">Republican</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1957</td>
+<td style="text-align: left;">Eisenhower</td>
+<td style="text-align: left;">Dwight D.</td>
+<td style="text-align: left;">Republican</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1961</td>
+<td style="text-align: left;">Kennedy</td>
+<td style="text-align: left;">John F.</td>
+<td style="text-align: left;">Democratic</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1965</td>
+<td style="text-align: left;">Johnson</td>
+<td style="text-align: left;">Lyndon Baines</td>
+<td style="text-align: left;">Democratic</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1969</td>
+<td style="text-align: left;">Nixon</td>
+<td style="text-align: left;">Richard Milhous</td>
+<td style="text-align: left;">Republican</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1973</td>
+<td style="text-align: left;">Nixon</td>
+<td style="text-align: left;">Richard Milhous</td>
+<td style="text-align: left;">Republican</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1977</td>
+<td style="text-align: left;">Carter</td>
+<td style="text-align: left;">Jimmy</td>
+<td style="text-align: left;">Democratic</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1981</td>
+<td style="text-align: left;">Reagan</td>
+<td style="text-align: left;">Ronald</td>
+<td style="text-align: left;">Republican</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1985</td>
+<td style="text-align: left;">Reagan</td>
+<td style="text-align: left;">Ronald</td>
+<td style="text-align: left;">Republican</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1989</td>
+<td style="text-align: left;">Bush</td>
+<td style="text-align: left;">George</td>
+<td style="text-align: left;">Republican</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1993</td>
+<td style="text-align: left;">Clinton</td>
+<td style="text-align: left;">Bill</td>
+<td style="text-align: left;">Democratic</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1997</td>
+<td style="text-align: left;">Clinton</td>
+<td style="text-align: left;">Bill</td>
+<td style="text-align: left;">Democratic</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2001</td>
+<td style="text-align: left;">Bush</td>
+<td style="text-align: left;">George W.</td>
+<td style="text-align: left;">Republican</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2005</td>
+<td style="text-align: left;">Bush</td>
+<td style="text-align: left;">George W.</td>
+<td style="text-align: left;">Republican</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2009</td>
+<td style="text-align: left;">Obama</td>
+<td style="text-align: left;">Barack</td>
+<td style="text-align: left;">Democratic</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2013</td>
+<td style="text-align: left;">Obama</td>
+<td style="text-align: left;">Barack</td>
+<td style="text-align: left;">Democratic</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2017</td>
+<td style="text-align: left;">Trump</td>
+<td style="text-align: left;">Donald J.</td>
+<td style="text-align: left;">Republican</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2021</td>
+<td style="text-align: left;">Biden</td>
+<td style="text-align: left;">Joseph R.</td>
+<td style="text-align: left;">Democratic</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2025</td>
+<td style="text-align: left;">Trump</td>
+<td style="text-align: left;">Donald J.</td>
+<td style="text-align: left;">Republican</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="check-the-latest-inaugural-address" class="level3">
+<h3 class="anchored" data-anchor-id="check-the-latest-inaugural-address">Check the latest inaugural address</h3>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Latest inaugural address in the corpus: 2025</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+
+The corpus includes the 2025 inaugural address.</code></pre>
+</div>
+</div>
+</section>
+<section id="document-length" class="level3">
+<h3 class="anchored" data-anchor-id="document-length">Document length</h3>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="assignment06_files/figure-html/unnamed-chunk-17-1.png" class="img-fluid figure-img" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="lexical-diversity" class="level3">
+<h3 class="anchored" data-anchor-id="lexical-diversity">Lexical diversity</h3>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="assignment06_files/figure-html/unnamed-chunk-18-1.png" class="img-fluid figure-img" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Lexical diversity measures the variety of vocabulary used within a document. MATTR reduces the sensitivity to document length associated with the traditional type-token ratio.</p>
+</section>
+<section id="readability-analysis" class="level3">
+<h3 class="anchored" data-anchor-id="readability-analysis">Readability analysis</h3>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="assignment06_files/figure-html/unnamed-chunk-19-1.png" class="img-fluid figure-img" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Higher Flesch–Kincaid grade-level scores generally indicate greater linguistic complexity.</p>
+</section>
+<section id="summary-statistics" class="level3">
+<h3 class="anchored" data-anchor-id="summary-statistics">Summary statistics</h3>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Summary of Inaugural Address Characteristics</caption>
+<colgroup>
+<col style="width: 7%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 8%">
+<col style="width: 8%">
+<col style="width: 8%">
+<col style="width: 10%">
+<col style="width: 22%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Year</th>
+<th style="text-align: left;">President</th>
+<th style="text-align: left;">Party</th>
+<th style="text-align: right;">words</th>
+<th style="text-align: right;">TTR</th>
+<th style="text-align: right;">MATTR</th>
+<th style="text-align: right;">Flesch</th>
+<th style="text-align: right;">Flesch_Kincaid</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1945</td>
+<td style="text-align: left;">Roosevelt</td>
+<td style="text-align: left;">Democratic</td>
+<td style="text-align: right;">555</td>
+<td style="text-align: right;">0.463</td>
+<td style="text-align: right;">0.654</td>
+<td style="text-align: right;">68.380</td>
+<td style="text-align: right;">8.865</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1949</td>
+<td style="text-align: left;">Truman</td>
+<td style="text-align: left;">Democratic</td>
+<td style="text-align: right;">2271</td>
+<td style="text-align: right;">0.326</td>
+<td style="text-align: right;">0.677</td>
+<td style="text-align: right;">48.794</td>
+<td style="text-align: right;">11.339</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1953</td>
+<td style="text-align: left;">Eisenhower</td>
+<td style="text-align: left;">Republican</td>
+<td style="text-align: right;">2445</td>
+<td style="text-align: right;">0.347</td>
+<td style="text-align: right;">0.681</td>
+<td style="text-align: right;">57.696</td>
+<td style="text-align: right;">10.343</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1957</td>
+<td style="text-align: left;">Eisenhower</td>
+<td style="text-align: left;">Republican</td>
+<td style="text-align: right;">1659</td>
+<td style="text-align: right;">0.353</td>
+<td style="text-align: right;">0.675</td>
+<td style="text-align: right;">69.164</td>
+<td style="text-align: right;">8.095</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1961</td>
+<td style="text-align: left;">Kennedy</td>
+<td style="text-align: left;">Democratic</td>
+<td style="text-align: right;">1364</td>
+<td style="text-align: right;">0.391</td>
+<td style="text-align: right;">0.681</td>
+<td style="text-align: right;">57.120</td>
+<td style="text-align: right;">11.823</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1965</td>
+<td style="text-align: left;">Johnson</td>
+<td style="text-align: left;">Democratic</td>
+<td style="text-align: right;">1486</td>
+<td style="text-align: right;">0.354</td>
+<td style="text-align: right;">0.671</td>
+<td style="text-align: right;">69.408</td>
+<td style="text-align: right;">7.559</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1969</td>
+<td style="text-align: left;">Nixon</td>
+<td style="text-align: left;">Republican</td>
+<td style="text-align: right;">2124</td>
+<td style="text-align: right;">0.333</td>
+<td style="text-align: right;">0.668</td>
+<td style="text-align: right;">65.576</td>
+<td style="text-align: right;">9.236</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1973</td>
+<td style="text-align: left;">Nixon</td>
+<td style="text-align: left;">Republican</td>
+<td style="text-align: right;">1801</td>
+<td style="text-align: right;">0.282</td>
+<td style="text-align: right;">0.640</td>
+<td style="text-align: right;">54.188</td>
+<td style="text-align: right;">12.296</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1977</td>
+<td style="text-align: left;">Carter</td>
+<td style="text-align: left;">Democratic</td>
+<td style="text-align: right;">1221</td>
+<td style="text-align: right;">0.401</td>
+<td style="text-align: right;">0.702</td>
+<td style="text-align: right;">53.382</td>
+<td style="text-align: right;">11.671</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1981</td>
+<td style="text-align: left;">Reagan</td>
+<td style="text-align: left;">Republican</td>
+<td style="text-align: right;">2431</td>
+<td style="text-align: right;">0.346</td>
+<td style="text-align: right;">0.690</td>
+<td style="text-align: right;">58.754</td>
+<td style="text-align: right;">9.756</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1985</td>
+<td style="text-align: left;">Reagan</td>
+<td style="text-align: left;">Republican</td>
+<td style="text-align: right;">2553</td>
+<td style="text-align: right;">0.336</td>
+<td style="text-align: right;">0.711</td>
+<td style="text-align: right;">57.584</td>
+<td style="text-align: right;">10.420</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1989</td>
+<td style="text-align: left;">Bush</td>
+<td style="text-align: left;">Republican</td>
+<td style="text-align: right;">2315</td>
+<td style="text-align: right;">0.323</td>
+<td style="text-align: right;">0.674</td>
+<td style="text-align: right;">73.103</td>
+<td style="text-align: right;">7.147</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1993</td>
+<td style="text-align: left;">Clinton</td>
+<td style="text-align: left;">Democratic</td>
+<td style="text-align: right;">1598</td>
+<td style="text-align: right;">0.375</td>
+<td style="text-align: right;">0.695</td>
+<td style="text-align: right;">55.814</td>
+<td style="text-align: right;">10.382</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1997</td>
+<td style="text-align: left;">Clinton</td>
+<td style="text-align: left;">Democratic</td>
+<td style="text-align: right;">2157</td>
+<td style="text-align: right;">0.333</td>
+<td style="text-align: right;">0.682</td>
+<td style="text-align: right;">59.222</td>
+<td style="text-align: right;">9.829</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2001</td>
+<td style="text-align: left;">Bush</td>
+<td style="text-align: left;">Republican</td>
+<td style="text-align: right;">1583</td>
+<td style="text-align: right;">0.369</td>
+<td style="text-align: right;">0.689</td>
+<td style="text-align: right;">60.120</td>
+<td style="text-align: right;">8.933</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2005</td>
+<td style="text-align: left;">Bush</td>
+<td style="text-align: left;">Republican</td>
+<td style="text-align: right;">2071</td>
+<td style="text-align: right;">0.350</td>
+<td style="text-align: right;">0.678</td>
+<td style="text-align: right;">53.193</td>
+<td style="text-align: right;">11.042</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2009</td>
+<td style="text-align: left;">Obama</td>
+<td style="text-align: left;">Democratic</td>
+<td style="text-align: right;">2390</td>
+<td style="text-align: right;">0.374</td>
+<td style="text-align: right;">0.707</td>
+<td style="text-align: right;">60.532</td>
+<td style="text-align: right;">10.234</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2013</td>
+<td style="text-align: left;">Obama</td>
+<td style="text-align: left;">Democratic</td>
+<td style="text-align: right;">2092</td>
+<td style="text-align: right;">0.371</td>
+<td style="text-align: right;">0.703</td>
+<td style="text-align: right;">53.555</td>
+<td style="text-align: right;">11.735</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2017</td>
+<td style="text-align: left;">Trump</td>
+<td style="text-align: left;">Republican</td>
+<td style="text-align: right;">1443</td>
+<td style="text-align: right;">0.373</td>
+<td style="text-align: right;">0.667</td>
+<td style="text-align: right;">58.576</td>
+<td style="text-align: right;">9.171</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2021</td>
+<td style="text-align: left;">Biden</td>
+<td style="text-align: left;">Democratic</td>
+<td style="text-align: right;">2366</td>
+<td style="text-align: right;">0.308</td>
+<td style="text-align: right;">0.682</td>
+<td style="text-align: right;">73.196</td>
+<td style="text-align: right;">5.784</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2025</td>
+<td style="text-align: left;">Trump</td>
+<td style="text-align: left;">Republican</td>
+<td style="text-align: right;">2909</td>
+<td style="text-align: right;">0.323</td>
+<td style="text-align: right;">0.699</td>
+<td style="text-align: right;">55.084</td>
+<td style="text-align: right;">9.672</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="cosine-similarity" class="level3">
+<h3 class="anchored" data-anchor-id="cosine-similarity">Cosine similarity</h3>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="assignment06_files/figure-html/cosine-similarity-1.png" class="img-fluid figure-img" width="1056"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Cosine similarity measures the similarity of document word-use patterns. Scores closer to one indicate greater similarity under the chosen feature weighting.</p>
+</section>
+<section id="keyness-by-political-party" class="level3">
+<h3 class="anchored" data-anchor-id="keyness-by-political-party">Keyness by political party</h3>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="assignment06_files/figure-html/unnamed-chunk-21-1.png" class="img-fluid figure-img" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>This analysis identifies words disproportionately associated with Democratic and Republican inaugural addresses. Differences may reflect party priorities, historical circumstances, or individual presidential rhetoric.</p>
+</section>
+</section>
+<section id="wordfish-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="wordfish-analysis">Wordfish analysis</h2>
+<section id="what-is-wordfish" class="level3">
+<h3 class="anchored" data-anchor-id="what-is-wordfish">What is Wordfish?</h3>
+<p>Wordfish is an unsupervised statistical text-scaling model developed by Slapin and Proksch (2008). It estimates document positions along a single latent dimension based on word frequencies.</p>
+<p>The model assumes that word counts follow a Poisson distribution. Expected word frequencies depend on document effects, word effects, word-specific discrimination parameters, and latent document positions.</p>
+<p>Wordfish does not automatically identify political ideology. The substantive meaning of the estimated dimension must be established through external validation and interpretation.</p>
+</section>
+<section id="prepare-the-document-feature-matrix" class="level3">
+<h3 class="anchored" data-anchor-id="prepare-the-document-feature-matrix">Prepare the document-feature matrix</h3>
+</section>
+<section id="estimate-the-wordfish-model" class="level3">
+<h3 class="anchored" data-anchor-id="estimate-the-wordfish-model">Estimate the Wordfish model</h3>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Estimated Wordfish Document Positions</caption>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Year</th>
+<th style="text-align: left;">President</th>
+<th style="text-align: left;">Party</th>
+<th style="text-align: right;">theta</th>
+<th style="text-align: right;">se</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1945</td>
+<td style="text-align: left;">Roosevelt</td>
+<td style="text-align: left;">Democratic</td>
+<td style="text-align: right;">-0.932</td>
+<td style="text-align: right;">0.166</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1949</td>
+<td style="text-align: left;">Truman</td>
+<td style="text-align: left;">Democratic</td>
+<td style="text-align: right;">-2.218</td>
+<td style="text-align: right;">0.077</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1953</td>
+<td style="text-align: left;">Eisenhower</td>
+<td style="text-align: left;">Republican</td>
+<td style="text-align: right;">-1.786</td>
+<td style="text-align: right;">0.079</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1957</td>
+<td style="text-align: left;">Eisenhower</td>
+<td style="text-align: left;">Republican</td>
+<td style="text-align: right;">-1.758</td>
+<td style="text-align: right;">0.093</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1961</td>
+<td style="text-align: left;">Kennedy</td>
+<td style="text-align: left;">Democratic</td>
+<td style="text-align: right;">-0.696</td>
+<td style="text-align: right;">0.105</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1965</td>
+<td style="text-align: left;">Johnson</td>
+<td style="text-align: left;">Democratic</td>
+<td style="text-align: right;">-0.145</td>
+<td style="text-align: right;">0.102</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1969</td>
+<td style="text-align: left;">Nixon</td>
+<td style="text-align: left;">Republican</td>
+<td style="text-align: right;">0.232</td>
+<td style="text-align: right;">0.078</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1973</td>
+<td style="text-align: left;">Nixon</td>
+<td style="text-align: left;">Republican</td>
+<td style="text-align: right;">-0.201</td>
+<td style="text-align: right;">0.086</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1977</td>
+<td style="text-align: left;">Carter</td>
+<td style="text-align: left;">Democratic</td>
+<td style="text-align: right;">-0.267</td>
+<td style="text-align: right;">0.111</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1981</td>
+<td style="text-align: left;">Reagan</td>
+<td style="text-align: left;">Republican</td>
+<td style="text-align: right;">0.619</td>
+<td style="text-align: right;">0.069</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1985</td>
+<td style="text-align: left;">Reagan</td>
+<td style="text-align: left;">Republican</td>
+<td style="text-align: right;">0.469</td>
+<td style="text-align: right;">0.067</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1989</td>
+<td style="text-align: left;">Bush</td>
+<td style="text-align: left;">Republican</td>
+<td style="text-align: right;">0.630</td>
+<td style="text-align: right;">0.069</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1993</td>
+<td style="text-align: left;">Clinton</td>
+<td style="text-align: left;">Democratic</td>
+<td style="text-align: right;">0.676</td>
+<td style="text-align: right;">0.078</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1997</td>
+<td style="text-align: left;">Clinton</td>
+<td style="text-align: left;">Democratic</td>
+<td style="text-align: right;">0.652</td>
+<td style="text-align: right;">0.065</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2001</td>
+<td style="text-align: left;">Bush</td>
+<td style="text-align: left;">Republican</td>
+<td style="text-align: right;">0.453</td>
+<td style="text-align: right;">0.083</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2005</td>
+<td style="text-align: left;">Bush</td>
+<td style="text-align: left;">Republican</td>
+<td style="text-align: right;">-0.241</td>
+<td style="text-align: right;">0.084</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2009</td>
+<td style="text-align: left;">Obama</td>
+<td style="text-align: left;">Democratic</td>
+<td style="text-align: right;">0.451</td>
+<td style="text-align: right;">0.073</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2013</td>
+<td style="text-align: left;">Obama</td>
+<td style="text-align: left;">Democratic</td>
+<td style="text-align: right;">0.333</td>
+<td style="text-align: right;">0.078</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2017</td>
+<td style="text-align: left;">Trump</td>
+<td style="text-align: left;">Republican</td>
+<td style="text-align: right;">1.320</td>
+<td style="text-align: right;">0.062</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2021</td>
+<td style="text-align: left;">Biden</td>
+<td style="text-align: left;">Democratic</td>
+<td style="text-align: right;">0.923</td>
+<td style="text-align: right;">0.059</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2025</td>
+<td style="text-align: left;">Trump</td>
+<td style="text-align: left;">Republican</td>
+<td style="text-align: right;">1.485</td>
+<td style="text-align: right;">0.043</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="visualize-wordfish-positions" class="level3">
+<h3 class="anchored" data-anchor-id="visualize-wordfish-positions">Visualize Wordfish positions</h3>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="assignment06_files/figure-html/unnamed-chunk-24-1.png" class="img-fluid figure-img" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="word-discrimination-parameters" class="level3">
+<h3 class="anchored" data-anchor-id="word-discrimination-parameters">Word discrimination parameters</h3>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="assignment06_files/figure-html/unnamed-chunk-25-1.png" class="img-fluid figure-img" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="explore-the-estimated-dimension" class="level3">
+<h3 class="anchored" data-anchor-id="explore-the-estimated-dimension">Explore the estimated dimension</h3>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Indicator</th>
+<th style="text-align: right;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Correlation between year and Wordfish position</td>
+<td style="text-align: right;">0.835</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Wordfish Positions by Political Party</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Party</th>
+<th style="text-align: right;">Addresses</th>
+<th style="text-align: right;">Mean_Position</th>
+<th style="text-align: right;">SD_Position</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Democratic</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">-0.122</td>
+<td style="text-align: right;">0.958</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Republican</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">0.111</td>
+<td style="text-align: right;">1.070</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="why-must-the-direction-be-specified" class="level3">
+<h3 class="anchored" data-anchor-id="why-must-the-direction-be-specified">Why must the direction be specified?</h3>
+<p>The direction of the Wordfish dimension is statistically arbitrary. Reversing the signs of the document positions and word discrimination parameters produces an equivalent representation of the model.</p>
+<p>The dir argument establishes the orientation by requiring one selected document to have a lower estimated position than another. In this analysis, the earliest and latest inaugural addresses serve as directional anchors.</p>
+<p>This choice does not establish that the dimension measures time or political ideology. Its meaning must be evaluated using the estimated word parameters, document positions, historical context, and external evidence.</p>
+</section>
+</section>
+<section id="analytical-report" class="level2">
+<h2 class="anchored" data-anchor-id="analytical-report">Analytical report</h2>
+<section id="public-discourse-and-government-communication" class="level3">
+<h3 class="anchored" data-anchor-id="public-discourse-and-government-communication">Public discourse and government communication</h3>
+<p>The archived Twitter dataset and presidential documents represent fundamentally different forms of political communication. Twitter posts reflect expressions produced by platform users during the November 2021 Biden–Xi summit. Word frequency, hashtag networks, mention networks, and Latent Semantic Analysis provide opportunities to examine prominent topics and relationships within the collected public discourse.</p>
+<p>However, the Twitter dataset cannot be treated as a representative sample of public opinion. Its data-generating process depends on the original collection keywords, time window, platform access, and participation patterns. Highly active users, automated accounts, and repeated messages may disproportionately influence the results. Furthermore, changes to Twitter’s API prevent the original collection procedure from being reproduced directly.</p>
+<p>Presidential documents provide a different perspective on United States–China relations. These documents are produced through official government communication and are intended for domestic and international audiences. Keyword-in-context analysis allows researchers to examine how Xi Jinping is discussed, while keyness identifies vocabulary disproportionately associated with each administration.</p>
+<p>The presidential corpus does not necessarily represent private diplomatic discussions or the full range of government activities. Documents are selected for publication by the Office of the Federal Register and further restricted by the researcher’s search query. Consequently, the results describe published presidential communication rather than all aspects of American foreign policy.</p>
+</section>
+<section id="presidential-inaugural-addresses-1" class="level3">
+<h3 class="anchored" data-anchor-id="presidential-inaugural-addresses-1">Presidential inaugural addresses</h3>
+<p>Presidential inaugural addresses represent a relatively consistent form of political communication because they are delivered as part of a recurring constitutional and political tradition. Their primary purposes include communicating national priorities, establishing legitimacy, and articulating a presidential vision.</p>
+<p>Document length, lexical diversity, and readability provide different perspectives on presidential communication. Longer addresses are not necessarily more complex, while greater lexical diversity does not automatically indicate more effective communication. These measures should be interpreted in relation to historical circumstances and individual rhetorical styles.</p>
+<p>Cosine similarity identifies similarities in vocabulary usage across presidents. Party-based keyness provides additional evidence about differences in rhetorical emphasis. Nevertheless, political party and historical period may overlap, making it difficult to attribute differences exclusively to partisan ideology.</p>
+</section>
+<section id="interpretation-of-wordfish" class="level3">
+<h3 class="anchored" data-anchor-id="interpretation-of-wordfish">Interpretation of Wordfish</h3>
+<p>Wordfish estimates a latent dimension using systematic differences in word frequencies across documents. The model assumes that observed word counts arise from a Poisson distribution whose expected values depend on document length effects, baseline word frequencies, word discrimination parameters, and document positions.</p>
+<p>In the inaugural corpus, the estimated dimension could reflect historical changes in political vocabulary, differences in presidential communication, partisan priorities, or a combination of these characteristics. The correlation between estimated positions and year provides an initial diagnostic for temporal patterns. Party-level summaries provide another descriptive comparison, but neither establishes the substantive meaning of the dimension independently.</p>
+<p>Validation requires examining the words associated with opposite ends of the scale, comparing document positions with established historical evidence, and evaluating whether alternative preprocessing decisions produce similar results. The directional anchors resolve the arbitrary orientation of the estimated scale rather than determining its substantive meaning.</p>
+</section>
+<section id="conclusion" class="level3">
+<h3 class="anchored" data-anchor-id="conclusion">Conclusion</h3>
+<p>The three corpora demonstrate that quantitative text analysis is closely connected to the processes through which textual data are generated. Twitter posts provide evidence about collected online discourse, presidential documents reflect official government communication, and inaugural addresses represent institutionalized political rhetoric.</p>
+<p>Although quantitative methods reveal patterns that may be difficult to identify through manual reading, their interpretation requires attention to selection processes, historical context, and measurement validity. Researchers must distinguish between statistical patterns in language and broader conclusions about political attitudes, ideology, and government behavior.</p>
+</section>
+</section>
+<section id="cpd-data-collection-note" class="level2">
+<h2 class="anchored" data-anchor-id="cpd-data-collection-note">CPD data collection note</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Category</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Source</td>
+<td>U.S. Government Publishing Office, GovInfo</td>
+</tr>
+<tr class="even">
+<td>Collection</td>
+<td>Compilation of Presidential Documents (CPD)</td>
+</tr>
+<tr class="odd">
+<td>Access</td>
+<td>GovInfo API using a registered API key</td>
+</tr>
+<tr class="even">
+<td>Permission</td>
+<td>Publicly accessible government documents; third-party material may have separate restrictions</td>
+</tr>
+<tr class="odd">
+<td>Search phrase</td>
+<td>Xi Jinping</td>
+</tr>
+<tr class="even">
+<td>Starting date</td>
+<td>January 20, 2021</td>
+</tr>
+<tr class="odd">
+<td>Ending date</td>
+<td>Date of collection</td>
+</tr>
+<tr class="even">
+<td>Selection</td>
+<td>Unique packages with matching full text and qualifying document dates</td>
+</tr>
+<tr class="odd">
+<td>Administration</td>
+<td>Biden before January 20, 2025; Trump thereafter</td>
+</tr>
+<tr class="even">
+<td>Potential gaps</td>
+<td>Indexing delays, missing full text, failed downloads, alternative names, and editorial selection</td>
+</tr>
+<tr class="odd">
+<td>Reproducibility</td>
+<td>Collection log and document manifest</td>
+</tr>
+<tr class="even">
+<td>Privacy and security</td>
+<td>API key and downloaded documents are not published</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<p>Benoit, K., Watanabe, K., Wang, H., Nulty, P., Obeng, A., Müller, S., &amp; Matsuo, A. (2018). quanteda: An R package for the quantitative analysis of textual data. <em>Journal of Open Source Software, 3</em>(30), 774. https://doi.org/10.21105/joss.00774</p>
+<p>Slapin, J. B., &amp; Proksch, S.-O. (2008). A scaling model for estimating time-series party positions from texts. <em>American Journal of Political Science, 52</em>(3), 705–722. https://doi.org/10.1111/j.1540-5907.2008.00338.x</p>
+<p>Quanteda. (n.d.). Quanteda tutorials. https://tutorials.quanteda.io/</p>
+<p>U.S. Government Publishing Office. (n.d.). GovInfo API. https://api.govinfo.gov/docs/</p>
+<p>The White House. (n.d.). Presidential remarks. https://www.whitehouse.gov/</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
